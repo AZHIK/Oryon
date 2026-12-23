@@ -120,6 +120,11 @@ jobs:
           context: services/${{ matrix.service }}-service
           target: runtime
           push: true
+          # The service Dockerfiles intentionally use the current slim-bookworm
+          # security image.  Without an explicit pull, the GHA Buildx cache can
+          # reuse an older base (and the cached apt-upgrade layer), which makes
+          # Trivy report vulnerabilities that are already fixed upstream.
+          pull: true
           platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
