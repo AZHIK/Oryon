@@ -18,6 +18,8 @@ dependencies:
   go_router: ^17.5.0
   intl: ^0.20.2
   pdf: ^3.12.0
+  printing: ^5.14.3
+  barcode: ^2.2.9
   excel: ^4.0.6
   path_provider: ^2.1.6
   share_plus: ^13.3.0

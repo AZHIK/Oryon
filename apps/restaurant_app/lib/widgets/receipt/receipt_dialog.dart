@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/app_strings.dart';
 import '../../models/order.dart';
 import '../../printing/thermal_receipt.dart';
+import '../../printing/thermal_printer_service.dart';
 import '../../providers/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import 'thermal_receipt_preview.dart';
@@ -104,23 +105,60 @@ Future<void> showReceiptPreviewDialog(
           child: Text(AppStrings.cancel),
         ),
         FilledButton.icon(
-          onPressed: () {
-            Navigator.of(context).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  AppStrings.receiptSentWithNumber(
-                    ref.read(receiptPrefixProvider),
-                    order.receiptSuffix,
+          onPressed: () async {
+            try {
+              await printReceiptForOrder(ref, order);
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppStrings.receiptSentWithNumber(
+                      ref.read(receiptPrefixProvider),
+                      order.receiptSuffix,
+                    ),
                   ),
                 ),
-              ),
-            );
+              );
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Unable to print. Check the printer connection.',
+                  ),
+                ),
+              );
+            }
           },
           icon: const Icon(Icons.print_outlined, size: 18),
           label: Text(AppStrings.receiptPrintAction),
         ),
       ],
     ),
+  );
+}
+
+/// Sends an order receipt straight to the connected system printer.
+Future<void> printReceiptForOrder(WidgetRef ref, Order order) {
+  final profile = ref.read(businessProfileProvider);
+  final receiptNumber =
+      '${ref.read(receiptPrefixProvider)}${order.receiptSuffix}';
+  final lines = buildThermalReceipt(
+    order: order,
+    storeName: profile?.name ?? ref.read(storeNameProvider),
+    receiptNumber: receiptNumber,
+    phone: profile?.phone,
+    email: profile?.email,
+    addressLines: [
+      if (profile != null && profile.hasAddress)
+        ...profile.formattedAddress.split('\n'),
+    ],
+    taxId: profile?.taxId,
+    welcomeNote: AppStrings.receiptWelcomeNote,
+  );
+  return const ThermalPrinterService().printDocument(
+    jobName: 'Receipt $receiptNumber',
+    lines: lines,
   );
 }

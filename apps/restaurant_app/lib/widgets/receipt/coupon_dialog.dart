@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/app_strings.dart';
 import '../../models/order.dart';
 import '../../printing/thermal_coupon.dart';
+import '../../printing/thermal_printer_service.dart';
 import '../../providers/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import 'thermal_receipt_preview.dart';
@@ -90,16 +91,47 @@ Future<void> showCouponPreviewDialog(
           child: Text(AppStrings.cancel),
         ),
         FilledButton.icon(
-          onPressed: () {
-            Navigator.of(context).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(AppStrings.couponSent(order.id))),
-            );
+          onPressed: () async {
+            try {
+              await printCouponForOrder(ref, order);
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(AppStrings.couponSent(order.id))),
+              );
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Unable to print. Check the printer connection.',
+                  ),
+                ),
+              );
+            }
           },
           icon: const Icon(Icons.print_outlined, size: 18),
           label: Text(AppStrings.receiptPrintAction),
         ),
       ],
     ),
+  );
+}
+
+/// Sends a kitchen/claim coupon straight to the connected system printer.
+Future<void> printCouponForOrder(WidgetRef ref, Order order) {
+  final profile = ref.read(businessProfileProvider);
+  final lines = buildThermalCoupon(
+    order: order,
+    storeName: profile?.name ?? ref.read(storeNameProvider),
+    phone: profile?.phone,
+    addressLines: [
+      if (profile != null && profile.hasAddress)
+        ...profile.formattedAddress.split('\n'),
+    ],
+  );
+  return const ThermalPrinterService().printDocument(
+    jobName: 'Coupon ${order.id}',
+    lines: lines,
   );
 }

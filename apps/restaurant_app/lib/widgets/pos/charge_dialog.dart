@@ -21,6 +21,7 @@ import '../../utils/formatters.dart';
 import '../cash_tender_panel.dart';
 import '../payment_summary_panel.dart';
 import '../receipt/coupon_dialog.dart';
+import '../receipt/receipt_dialog.dart';
 import '../section_label.dart';
 import '../selectable_option_card.dart';
 import 'customer_picker.dart';
@@ -75,30 +76,43 @@ Future<void> chargeOpenOrder(BuildContext context, WidgetRef ref) async {
   final change = order.payment.changeFor(order.totals);
 
   // Store Settings decides whether anything prints after a settled payment,
-  // and the dialog's per-sale choice decides what: receipt or coupon. There
-  // is no printer driver behind this yet, so what it controls is whether the
-  // confirmation says one is on its way — the branch is the wiring, and the
-  // driver drops in where the message is built.
+  // and the dialog's per-sale choice decides what: receipt or coupon.
   final autoPrint = ref.read(autoPrintReceiptProvider);
   final printChoice = ref.read(checkoutPrintChoiceProvider);
-  final receiptNumber = '${ref.read(receiptPrefixProvider)}${order.receiptSuffix}';
+  final receiptNumber =
+      '${ref.read(receiptPrefixProvider)}${order.receiptSuffix}';
   final printPart = !autoPrint
       ? ''
       : switch (printChoice) {
-          CheckoutPrintMode.receipt =>
-            AppStrings.chargeReceiptPart(receiptNumber),
+          CheckoutPrintMode.receipt => AppStrings.chargeReceiptPart(
+            receiptNumber,
+          ),
           CheckoutPrintMode.coupon => AppStrings.chargeCouponPart(order.id),
         };
 
   ref.read(cartProvider.notifier).clear();
 
-  // A coupon is a handoff, not a confirmation: pop its paper preview so the
-  // staff can tear it off for the customer right away. A receipt stays a
-  // snackbar — its full preview lives on the order detail screen.
-  if (autoPrint && printChoice == CheckoutPrintMode.coupon) {
-    await showCouponPreviewDialog(context, ref, order);
-    return;
+  if (autoPrint) {
+    try {
+      switch (printChoice) {
+        case CheckoutPrintMode.receipt:
+          await printReceiptForOrder(ref, order);
+        case CheckoutPrintMode.coupon:
+          await printCouponForOrder(ref, order);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Sale saved, but printing failed. Check the printer connection.',
+            ),
+          ),
+        );
+      }
+    }
   }
+  if (!context.mounted) return;
 
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
@@ -107,21 +121,13 @@ Future<void> chargeOpenOrder(BuildContext context, WidgetRef ref) async {
   final online = ref.read(isOnlineProvider).valueOrNull ?? true;
   final queuedPart = order.serverSaleId == null
       ? (online
-          ? ' Saved on this device — sending now.'
-          : ' Saved on this device — will send when internet is back.')
+            ? ' Saved on this device — sending now.'
+            : ' Saved on this device — will send when internet is back.')
       : '';
   messenger.showSnackBar(
     SnackBar(
       content: Text(
-        '${AppStrings.orderCharged(
-          order.id,
-          Fmt.money(order.total),
-          order.paymentType.label,
-          change != null && change > 0
-              ? AppStrings.chargeChangePart(Fmt.money(change))
-              : '',
-          printPart,
-        )}$queuedPart',
+        '${AppStrings.orderCharged(order.id, Fmt.money(order.total), order.paymentType.label, change != null && change > 0 ? AppStrings.chargeChangePart(Fmt.money(change)) : '', printPart)}$queuedPart',
       ),
       action: SnackBarAction(
         label: AppStrings.cartView,
@@ -185,10 +191,7 @@ class ChargeDialog extends ConsumerWidget {
     // and charge button never scroll away, however long the tender form
     // gets. Takes most of the viewport — this is a working surface, not
     // a confirmation popup.
-    final height = math.max(
-      480.0,
-      math.min(760.0, screen.height - 180.0),
-    );
+    final height = math.max(480.0, math.min(760.0, screen.height - 180.0));
 
     return AlertDialog(
       title: Text(AppStrings.takePayment),
@@ -328,37 +331,35 @@ class _WideForm extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Insets.lg,
-                  vertical: Insets.md,
-                ),
-                decoration: BoxDecoration(
-                  color: context.colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(Radii.md),
-                ),
-                // The shared totals block — the same one the order panel
-                // and the receipt use, so the amount due here cannot drift
-                // from the amount due there.
-                child: PaymentBreakdown(totals: totals, compact: !wide),
-              ),
-              // Hidden without `customers.view` — a cashier who can't read
-              // the customer list has nothing to pick from, and the picker
-              // would only ever 403.
-              if (ref.watch(
-                hasPermissionProvider(AppPermissions.customersView),
-              )) ...[
-                const SizedBox(height: Insets.lg),
-                SectionLabel(AppStrings.chargeCustomer),
-                const SizedBox(height: Insets.sm),
-                const CustomerPickerField(),
-              ],
-              const SizedBox(height: Insets.lg),
-              SectionLabel(AppStrings.chargePaymentMethod),
-              const SizedBox(height: Insets.sm),
-              _TenderGrid(perRow: wide ? 3 : 2),
-              const SizedBox(height: Insets.lg),
-              _PrintChoiceSection(perRow: wide ? 2 : 2),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Insets.lg,
+            vertical: Insets.md,
+          ),
+          decoration: BoxDecoration(
+            color: context.colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(Radii.md),
+          ),
+          // The shared totals block — the same one the order panel
+          // and the receipt use, so the amount due here cannot drift
+          // from the amount due there.
+          child: PaymentBreakdown(totals: totals, compact: !wide),
+        ),
+        // Hidden without `customers.view` — a cashier who can't read
+        // the customer list has nothing to pick from, and the picker
+        // would only ever 403.
+        if (ref.watch(hasPermissionProvider(AppPermissions.customersView))) ...[
+          const SizedBox(height: Insets.lg),
+          SectionLabel(AppStrings.chargeCustomer),
+          const SizedBox(height: Insets.sm),
+          const CustomerPickerField(),
+        ],
+        const SizedBox(height: Insets.lg),
+        SectionLabel(AppStrings.chargePaymentMethod),
+        const SizedBox(height: Insets.sm),
+        _TenderGrid(perRow: wide ? 3 : 2),
+        const SizedBox(height: Insets.lg),
+        _PrintChoiceSection(perRow: wide ? 2 : 2),
       ],
     );
   }
@@ -457,18 +458,18 @@ class _PrintChoiceSection extends ConsumerWidget {
               subtitle: AppStrings.chargeReceiptOptionHelper,
               icon: CheckoutPrintMode.receipt.icon,
               selected: choice == CheckoutPrintMode.receipt,
-              onTap: () => ref
-                  .read(checkoutPrintChoiceProvider.notifier)
-                  .state = CheckoutPrintMode.receipt,
+              onTap: () =>
+                  ref.read(checkoutPrintChoiceProvider.notifier).state =
+                      CheckoutPrintMode.receipt,
             ),
             SelectableOptionCard(
               label: AppStrings.chargeCouponOption,
               subtitle: AppStrings.chargeCouponOptionHelper,
               icon: CheckoutPrintMode.coupon.icon,
               selected: choice == CheckoutPrintMode.coupon,
-              onTap: () => ref
-                  .read(checkoutPrintChoiceProvider.notifier)
-                  .state = CheckoutPrintMode.coupon,
+              onTap: () =>
+                  ref.read(checkoutPrintChoiceProvider.notifier).state =
+                      CheckoutPrintMode.coupon,
             ),
           ],
         ),
@@ -564,7 +565,10 @@ class _DueRow extends StatelessWidget {
         : context.text.bodyMedium;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [Text(label, style: style), Text(value, style: style)],
+      children: [
+        Text(label, style: style),
+        Text(value, style: style),
+      ],
     );
   }
 }
