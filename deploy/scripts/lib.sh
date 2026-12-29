@@ -3,11 +3,10 @@
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-COMPOSE_FILE="$DEPLOY_DIR/compose/docker-compose.prod.yml"
+COMPOSE_FILE="$DEPLOY_DIR/docker-compose.yml"
 ENV_FILE="$DEPLOY_DIR/.env"
 SECRETS_DIR="$DEPLOY_DIR/secrets"
-# shellcheck disable=SC2034 # consumed by scripts that source this file
-GENERATED_DIR="$DEPLOY_DIR/generated"
+CONFIG_DIR="$DEPLOY_DIR/config"
 
 log() { printf '[oryonfoods] %s\n' "$*"; }
 fail() { printf '[oryonfoods] ERROR: %s\n' "$*" >&2; exit 1; }
