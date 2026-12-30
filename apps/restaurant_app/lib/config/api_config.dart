@@ -1,17 +1,17 @@
 /// Backend base URLs, centralized so they aren't duplicated (and drift)
 /// across every Dio provider.
 ///
-/// Debug builds default to the deployed Oryon Foods APIs so the app can be
-/// tested against the VPS without extra flags:
+/// Debug builds default to the local Docker Compose services, so development
+/// never touches the hosted APIs by accident:
 ///
 /// ```sh
 /// flutter run -d linux
 /// ```
 ///
-/// For local development, opt into the Docker Compose ports:
+/// To test against the deployed Oryon Foods APIs, opt in explicitly:
 ///
 /// ```sh
-/// flutter run -d linux --dart-define=API_ENV=local
+/// flutter run -d linux --dart-define=API_ENV=production
 /// ```
 ///
 /// Explicit service URL overrides win over both defaults. Release builds still
@@ -39,10 +39,10 @@ abstract final class ApiConfig {
   );
   static const _posOverride = String.fromEnvironment('POS_API_BASE_URL');
 
-  /// `production` (default) or `local`. Explicit service URL defines always win.
+  /// `local` (default) or `production`. Explicit service URL defines always win.
   static const _apiEnvironment = String.fromEnvironment(
     'API_ENV',
-    defaultValue: 'production',
+    defaultValue: 'local',
   );
 
   static const _productionIdentity = 'https://auth.oryonfoods.com/api/v1';
@@ -59,7 +59,7 @@ abstract final class ApiConfig {
   static bool useLocalDefaultsForTests = false;
 
   static bool get _useLocalDefaults =>
-      _apiEnvironment == 'local' || useLocalDefaultsForTests;
+      _apiEnvironment != 'production' || useLocalDefaultsForTests;
 
   static String get identityServiceBaseUrl => _resolve(
     name: 'IDENTITY_API_BASE_URL',
@@ -78,6 +78,22 @@ abstract final class ApiConfig {
     override: _posOverride,
     defaultBaseUrl: _useLocalDefaults ? _localPos : _productionPos,
   );
+
+  /// Whether every backend service runs on this machine, so it stays reachable
+  /// without any network connection. Never true in release builds.
+  static bool get servicesAreOnThisDevice =>
+      !kReleaseMode &&
+      [
+        identityServiceBaseUrl,
+        inventoryServiceBaseUrl,
+        posServiceBaseUrl,
+      ].every(
+        (url) => const {
+          'localhost',
+          '127.0.0.1',
+          '::1',
+        }.contains(Uri.parse(url).host),
+      );
 
   static String _resolve({
     required String name,

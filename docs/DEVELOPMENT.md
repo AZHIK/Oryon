@@ -80,20 +80,19 @@ cd apps/restaurant_app
 flutter pub get
 flutter devices
 
-# Against the deployed Oryon Foods APIs
+# Against the local Docker Compose services (default)
 flutter run -d linux
 
-# Against the local Docker Compose services
-flutter run -d linux --dart-define=API_ENV=local
+# Against the deployed Oryon Foods APIs
+flutter run -d linux --dart-define=API_ENV=production
 ```
 
-Debug builds default to the deployed production APIs. For local development,
-pass `API_ENV=local`. For an Android emulator using the local stack, use the
+Debug builds default to the local services. Pass `API_ENV=production` to use
+the deployed APIs instead. For an Android emulator using the local stack, use the
 host alias `10.0.2.2`:
 
 ```bash
 flutter run \
-  --dart-define=API_ENV=local \
   --dart-define=IDENTITY_API_BASE_URL=http://10.0.2.2:8009/api/v1 \
   --dart-define=INVENTORY_API_BASE_URL=http://10.0.2.2:8100/api/v1 \
   --dart-define=POS_API_BASE_URL=http://10.0.2.2:8200/api/v1
