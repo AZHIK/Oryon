@@ -56,7 +56,7 @@ class StepBar extends StatelessWidget {
                 color: i <= step
                     ? colors.primary
                     : colors.primary.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(Radii.pill),
+                borderRadius: BorderRadius.circular(Radii.base),
               ),
             ),
           ),

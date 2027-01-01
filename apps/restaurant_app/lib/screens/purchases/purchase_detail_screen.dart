@@ -16,6 +16,7 @@ import '../../theme/breakpoints.dart';
 import '../../utils/dialog_helper.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/data_page/status_badge.dart';
+import '../../widgets/toast.dart';
 
 /// Detail for one purchase order: lines, receive, and cancel.
 ///
@@ -71,15 +72,14 @@ class _PurchaseDetailScreenState extends ConsumerState<PurchaseDetailScreen> {
     String ok,
     String Function(Object) fail,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await action();
       await _load();
       if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text(ok)));
+      Toast.success(ok);
     } catch (e) {
       if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text(fail(e))));
+      Toast.danger(fail(e));
     }
   }
 
@@ -284,7 +284,7 @@ class _LineTile extends ConsumerWidget {
       padding: const EdgeInsets.all(Insets.md),
       decoration: BoxDecoration(
         border: Border.all(color: context.semantic.hairline),
-        borderRadius: BorderRadius.circular(Insets.md),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Row(
         children: [
@@ -401,7 +401,6 @@ class _ReceiveDialogState extends ConsumerState<_ReceiveDialog> {
       _saving = true;
       _error = null;
     });
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref
           .read(purchasesProvider.notifier)
@@ -409,9 +408,7 @@ class _ReceiveDialogState extends ConsumerState<_ReceiveDialog> {
       await widget.onDone();
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.goodsReceivedMessage)),
-      );
+      Toast.success(AppStrings.goodsReceivedMessage);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -553,7 +550,7 @@ class _ReceiveLineCard extends StatelessWidget {
       padding: const EdgeInsets.all(Insets.lg),
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Column(
@@ -568,7 +565,7 @@ class _ReceiveLineCard extends StatelessWidget {
           ),
           const SizedBox(height: Insets.sm),
           ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.pill),
+            borderRadius: BorderRadius.circular(Radii.base),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,

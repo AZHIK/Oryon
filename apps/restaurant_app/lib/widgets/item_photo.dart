@@ -87,7 +87,7 @@ class _Placeholder extends StatelessWidget {
         color: bright == Brightness.light
             ? Colors.grey.shade100
             : Colors.grey.shade800,
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       alignment: Alignment.center,
       child: Icon(

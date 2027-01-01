@@ -25,18 +25,6 @@ from app.schemas.validators import (
 # ══════════════════════════════════════════════════════════════════════════
 
 
-class BusinessUserRegisterRequest(BaseModel):
-    """Self-registration payload for business-user / driver / consumer accounts.
-
-    Password is optional — OTP-only accounts pass None.
-    """
-
-    phone: PhoneStr
-    full_name: str
-    email: NormalizedEmailStr | None = None
-    password: BusinessPassword | None = None
-
-
 class UpdateProfileRequest(BaseModel):
     """Self-service update of the caller's own name/email/phone (PATCH /users/me).
 

@@ -334,7 +334,7 @@ class _HeaderCell<T> extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(Radii.sm),
+      borderRadius: BorderRadius.circular(Radii.base),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Insets.xs),
         child: Row(
@@ -630,7 +630,7 @@ class _PageButton extends StatelessWidget {
         color: selected ? colors.primary : Colors.transparent,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.sm),
+          borderRadius: BorderRadius.circular(Radii.base),
           side: BorderSide(
             color: selected ? colors.primary : context.semantic.hairline,
           ),
@@ -717,7 +717,7 @@ class _GroupBar<T> extends StatelessWidget {
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: Insets.md),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 border: Border.all(
                   color: current != null
                       ? colors.primary
@@ -862,10 +862,10 @@ class _GroupHeader extends StatelessWidget {
 
     return Material(
       color: colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(Radii.md),
+      borderRadius: BorderRadius.circular(Radii.base),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Insets.md,
@@ -898,7 +898,7 @@ class _GroupHeader extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: colors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(Radii.pill),
+                  borderRadius: BorderRadius.circular(Radii.base),
                 ),
                 child: Text(
                   '$count',

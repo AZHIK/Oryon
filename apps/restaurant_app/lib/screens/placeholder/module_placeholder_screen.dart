@@ -60,7 +60,7 @@ class ModulePlaceholderScreen extends StatelessWidget {
                           width: 72,
                           decoration: BoxDecoration(
                             color: colors.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(Radii.lg),
+                            borderRadius: BorderRadius.circular(Radii.base),
                           ),
                           child: Icon(
                             icon,

@@ -6,8 +6,10 @@
 /// the v1-to-v2 `onUpgrade` migration.
 library;
 
+import 'dart:io';
+
 import 'package:decimal/decimal.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restaurant_pos/database/app_database.dart';
@@ -36,8 +38,45 @@ void main() {
       expect(database, isA<AppDatabase>());
     });
 
-    test('schema version is 15', () async {
-      expect(database.schemaVersion, 15);
+    test('schema version is 16', () async {
+      expect(database.schemaVersion, 16);
+    });
+
+    test('upgrading from v15 keeps sales and adds the receipt details', () async {
+      final dir = Directory.systemTemp.createTempSync('oryon_db');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/app.db');
+
+      final old = AppDatabase(NativeDatabase(file));
+      await old.into(old.pendingSales).insert(
+            PendingSalesCompanion.insert(
+              clientSaleId: 'c-1',
+              status: 'completed',
+              storeId: 'store-1',
+              paymentMethod: 'cash',
+              occurredAt: DateTime(2026),
+              createdAt: DateTime(2026),
+            ),
+          );
+      for (final column in [
+        'amount_tendered',
+        'payment_type',
+        'server_name',
+        'table_label',
+        'order_type',
+      ]) {
+        await old.customStatement(
+          'ALTER TABLE pending_sales DROP COLUMN $column',
+        );
+      }
+      await old.customStatement('PRAGMA user_version = 15');
+      await old.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      final row = await upgraded.select(upgraded.pendingSales).getSingle();
+      await upgraded.close();
+      expect(row.clientSaleId, 'c-1');
+      expect(row.amountTendered, isNull);
     });
 
     test('LocalUserProfiles table exists and can be queried', () async {

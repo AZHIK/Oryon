@@ -14,6 +14,7 @@ import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import 'stock_dialog_shared.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Opens the recipe form: pass [recipe] to edit, [sellable] to create
 /// directly for a menu item (detail screen / table row — no picker, the
@@ -211,7 +212,6 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
       ];
 
   Future<void> _submit() async {
-    final messenger = ScaffoldMessenger.of(context);
     final recipeId = widget.recipe?.id;
     final nameText = _name.text.trim();
     final unitText = _targetUnit.text.trim();
@@ -241,15 +241,11 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
               );
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.recipeSaved(saved.name, recipeId != null)),
-        ),
-      );
+      Toast.success(AppStrings.recipeSaved(saved.name, recipeId != null));
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 
@@ -280,23 +276,18 @@ class _RecipeFormDialogState extends ConsumerState<RecipeFormDialog> {
     );
     if (confirmed != true || !mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _deleting = true);
     try {
       await ref.read(recipesCatalogProvider.notifier).deleteRecipe(recipe.id);
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.recipeDeletedLine(recipe.name))),
-      );
+      Toast.success(AppStrings.recipeDeletedLine(recipe.name));
     } catch (e) {
       // A 409 here names the blocker ("production events were recorded
       // against it") — shown verbatim like every other backend message.
       if (!mounted) return;
       setState(() => _deleting = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.deleteFailed(e))),
-      );
+      Toast.danger(AppStrings.deleteFailed(e));
     }
   }
 

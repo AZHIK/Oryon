@@ -24,6 +24,7 @@ import '../../widgets/data_page/reusable_data_table.dart';
 import '../../widgets/data_page/summary_metric_card.dart';
 import '../purchasing/requisition_cart_dialog.dart';
 import 'purchase_order_dialog.dart';
+import '../../widgets/toast.dart';
 
 /// Live search text for the purchases table.
 final purchaseSearchProvider = StateProvider<String>((ref) => '');
@@ -259,20 +260,15 @@ class _PurchasesDataPage extends ConsumerWidget {
     PurchaseOrderRow row,
     String action,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final notifier = ref.read(purchasesProvider.notifier);
       switch (action) {
         case 'cancel':
           await notifier.cancel(row.order.id);
-          messenger.showSnackBar(
-            SnackBar(content: Text(AppStrings.orderCancelledMessage)),
-          );
+          Toast.success(AppStrings.orderCancelledMessage);
       }
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.transitionFailed(action, e))),
-      );
+      Toast.danger(AppStrings.transitionFailed(action, e));
     }
   }
 

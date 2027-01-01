@@ -66,13 +66,13 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
     final isMobile = context.isMobile;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.base)),
       child: Container(
         width: isMobile ? double.infinity : 450,
         height: isMobile ? MediaQuery.of(context).size.height * 0.7 : 600,
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(Radii.base),
         ),
         child: Column(
           children: [
@@ -82,8 +82,8 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
               decoration: BoxDecoration(
                 color: colors.primary,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
+                  topLeft: Radius.circular(Radii.base),
+                  topRight: Radius.circular(Radii.base),
                 ),
               ),
               child: Row(
@@ -163,7 +163,7 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
                                 color: isUser
                                     ? colors.primary
                                     : colors.surfaceContainerLowest,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(Radii.base),
                               ),
                               child: Text(
                                 message.content,
@@ -201,19 +201,19 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
                           vertical: Insets.sm,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(Radii.base),
                           borderSide: BorderSide(
                             color: context.semantic.hairline,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(Radii.base),
                           borderSide: BorderSide(
                             color: context.semantic.hairline,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(Radii.base),
                           borderSide: BorderSide(
                             color: colors.primary,
                           ),
@@ -229,7 +229,7 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
                       color: colors.primary,
                       clipBehavior: Clip.antiAlias,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(Radii.base),
                       ),
                       child: IconButton(
                         padding: EdgeInsets.zero,

@@ -80,7 +80,7 @@ class _CartBar extends ConsumerWidget {
       color: colors.primary,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.lg),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       elevation: 4,
       child: InkWell(

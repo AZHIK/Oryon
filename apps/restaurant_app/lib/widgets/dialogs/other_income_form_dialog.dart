@@ -14,6 +14,7 @@ import '../../utils/formatters.dart';
 import '../image_upload_field.dart';
 import '../labeled_form_field.dart';
 import '../responsive_form_dialog.dart';
+import '../toast.dart';
 
 Future<void> showOtherIncomeFormDialog(
   BuildContext context, {
@@ -229,26 +230,21 @@ class _OtherIncomeFormDialogState extends ConsumerState<OtherIncomeFormDialog> {
     }
 
     final isEdit = widget.incomeId != null;
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
 
     try {
       await ref.read(_provider.notifier).save();
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.incomeSaved(isEdit)),
-        ),
-      );
+      Toast.success(AppStrings.incomeSaved(isEdit));
     } on FinanceOfflineMutationException catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.warning(e.message);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 }

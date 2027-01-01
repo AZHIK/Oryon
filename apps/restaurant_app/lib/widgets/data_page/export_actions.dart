@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../constants/app_durations.dart';
 import '../../constants/app_strings.dart';
 import '../../theme/breakpoints.dart';
 import '../../utils/export_helper.dart';
+import '../toast.dart';
 import 'data_column_spec.dart';
 
 /// Uniform height for every data-page header action: export buttons, refresh
@@ -125,9 +125,6 @@ Future<void> runExport<T>({
   required BuildContext context,
   required Future<ExportResult> Function() export,
 }) async {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
-
   final result = await export();
   if (!context.mounted) return;
 
@@ -136,50 +133,22 @@ Future<void> runExport<T>({
 
   final path = result.path;
 
-  messenger.showSnackBar(
-    SnackBar(
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(result.message),
-          if (path != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              // A file path has no spaces to wrap at, so the default line
-              // breaking would ellipsise the middle of it and hide the one
-              // thing the user needs. Zero-width spaces after each separator
-              // give it legal break points without altering the text.
-              path.replaceAllMapped(
-                RegExp(r'[/\\]'),
-                (match) => '${match[0]}​',
-              ),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(
-                  context,
-                ).snackBarTheme.contentTextStyle?.color?.withValues(alpha: 0.8),
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ],
-      ),
-      backgroundColor: result.ok
-          ? null
-          : Theme.of(context).colorScheme.errorContainer,
-      // Long enough to read a path off, and to reach the copy action.
-      duration: result.ok
-          ? AppDurations.exportSnackbarOk
-          : AppDurations.exportSnackbarError,
-      action: path == null
-          ? null
-          : SnackBarAction(
-              label: AppStrings.copyPath,
-              onPressed: () => Clipboard.setData(ClipboardData(text: path)),
-            ),
+  Toast.show(
+    result.ok ? ToastType.success : ToastType.danger,
+    result.message,
+    // A file path has no spaces to wrap at, so a long one would be cut off and
+    // hide the one thing the user needs. Zero-width spaces after each
+    // separator give it legal break points without altering the text.
+    detail: path?.replaceAllMapped(
+      RegExp(r'[/\\]'),
+      (match) => '${match[0]}\u200B',
     ),
+    action: path == null
+        ? null
+        : ToastAction(
+            label: AppStrings.copyPath,
+            onPressed: () => Clipboard.setData(ClipboardData(text: path)),
+          ),
   );
 }
 

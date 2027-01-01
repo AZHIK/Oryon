@@ -234,7 +234,7 @@ class _TicketMeta extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -319,7 +319,7 @@ class _TablePicker extends ConsumerWidget {
           ),
           decoration: BoxDecoration(
             color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Radii.pill),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -559,7 +559,7 @@ class _DiscountButton extends ConsumerWidget {
         color: active ? colors.primaryContainer : colors.surfaceContainerHighest,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: BorderRadius.circular(Radii.base),
         ),
         child: PopupMenuButton<double>(
           enabled: enabled,

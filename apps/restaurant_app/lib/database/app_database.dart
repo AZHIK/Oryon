@@ -200,7 +200,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.connection);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -327,6 +327,14 @@ class AppDatabase extends _$AppDatabase {
         // pull). Fresh table — backfill is just "no stamp yet", which the
         // UI reads as "Never synced yet".
         await m.createTable(syncState);
+      }
+      if (from < 16) {
+        // v15→v16: receipt details, so a reprint matches the first print.
+        await m.addColumn(pendingSales, pendingSales.amountTendered);
+        await m.addColumn(pendingSales, pendingSales.paymentType);
+        await m.addColumn(pendingSales, pendingSales.serverName);
+        await m.addColumn(pendingSales, pendingSales.tableLabel);
+        await m.addColumn(pendingSales, pendingSales.orderType);
       }
     },
     beforeOpen: (details) async {

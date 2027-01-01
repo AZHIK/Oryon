@@ -34,6 +34,7 @@ import '../../utils/dialog_helper.dart';
 import '../../widgets/dialogs/supplier_form_dialog.dart'
     show showSupplierFormDialog;
 import 'quick_add_item_dialog.dart';
+import '../../widgets/toast.dart';
 
 Future<void> showPurchaseOrderDialog(BuildContext context) {
   return showAppDialog(
@@ -233,7 +234,6 @@ class _PurchaseOrderDialogState extends ConsumerState<_PurchaseOrderDialog> {
       _saving = true;
       _error = null;
     });
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final notes = _notes?.isEmpty ?? true ? null : _notes;
       final notifier = ref.read(purchasesProvider.notifier);
@@ -258,14 +258,8 @@ class _PurchaseOrderDialogState extends ConsumerState<_PurchaseOrderDialog> {
       final orderCount = _mode == PurchaseSupplierMode.perItem
           ? groups.length
           : 1;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            orderCount == 1
-                ? AppStrings.orderCreatedMessage
-                : AppStrings.ordersCreatedMessage(orderCount),
-          ),
-        ),
+      Toast.success(
+        orderCount == 1 ? AppStrings.orderCreatedMessage : AppStrings.ordersCreatedMessage(orderCount),
       );
     } catch (e) {
       if (!mounted) return;
@@ -494,7 +488,7 @@ class _PurchaseOrderDialogState extends ConsumerState<_PurchaseOrderDialog> {
       padding: const EdgeInsets.all(Insets.lg),
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Column(

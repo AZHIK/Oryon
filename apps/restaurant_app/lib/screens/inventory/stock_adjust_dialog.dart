@@ -12,6 +12,7 @@ import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import '../../widgets/selectable_option_card.dart';
 import 'stock_dialog_shared.dart';
+import '../../widgets/toast.dart';
 
 /// Why stock is being corrected.
 ///
@@ -92,7 +93,6 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
 
   Future<void> _submit() async {
     final note = _notes.text.trim();
-    final messenger = ScaffoldMessenger.of(context);
     final newLevelLabel = AppStrings.newLevelLabel(
       Fmt.quantity(_newLevel),
       widget.item.unit,
@@ -111,19 +111,11 @@ class _StockAdjustDialogState extends ConsumerState<StockAdjustDialog> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.adjustedTo(widget.item.name, newLevelLabel),
-          ),
-        ),
-      );
+      Toast.success(AppStrings.adjustedTo(widget.item.name, newLevelLabel));
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.adjustFailed(e))),
-      );
+      Toast.danger(AppStrings.adjustFailed(e));
     }
   }
 

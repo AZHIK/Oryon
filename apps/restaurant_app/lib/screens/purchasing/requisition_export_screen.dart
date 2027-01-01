@@ -18,6 +18,7 @@ import '../../providers/requisition_order_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/toast.dart';
 
 class RequisitionExportScreen extends ConsumerWidget {
   const RequisitionExportScreen({super.key, required this.requisitionId});
@@ -246,7 +247,7 @@ class _PoCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color:
                       context.colors.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(Radii.sm),
+                  borderRadius: BorderRadius.circular(Radii.base),
                   border:
                       Border.all(color: context.semantic.hairline),
                 ),
@@ -266,11 +267,7 @@ class _PoCard extends StatelessWidget {
                       await Clipboard.setData(
                           ClipboardData(text: group.textPreview!));
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content:
-                                  Text(AppStrings.reqCopied)),
-                        );
+                        Toast.success(AppStrings.reqCopied);
                       }
                     },
                     icon:

@@ -1371,4 +1371,8 @@ const Map<String, String> kSwStrings = {
   'reqTbcBanner': 'Bei za kuthibitisha na msambazaji: {items}.',
   'reqTerminalNote': 'Oda hii iko {state}.',
   'reqRemoveItem': 'Ondoa {item}',
+  'toastSuccess': 'Imekamilika',
+  'toastInfo': 'Taarifa',
+  'toastWarning': 'Tafadhali angalia',
+  'toastDanger': 'Kuna tatizo',
 };

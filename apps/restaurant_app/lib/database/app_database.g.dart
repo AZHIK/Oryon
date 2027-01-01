@@ -1404,6 +1404,59 @@ class $PendingSalesTable extends PendingSales
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal?, String> amountTendered =
+      GeneratedColumn<String>(
+        'amount_tendered',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Decimal?>($PendingSalesTable.$converteramountTenderedn);
+  static const VerificationMeta _paymentTypeMeta = const VerificationMeta(
+    'paymentType',
+  );
+  @override
+  late final GeneratedColumn<String> paymentType = GeneratedColumn<String>(
+    'payment_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serverNameMeta = const VerificationMeta(
+    'serverName',
+  );
+  @override
+  late final GeneratedColumn<String> serverName = GeneratedColumn<String>(
+    'server_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tableLabelMeta = const VerificationMeta(
+    'tableLabel',
+  );
+  @override
+  late final GeneratedColumn<String> tableLabel = GeneratedColumn<String>(
+    'table_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _orderTypeMeta = const VerificationMeta(
+    'orderType',
+  );
+  @override
+  late final GeneratedColumn<String> orderType = GeneratedColumn<String>(
+    'order_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncStatusMeta = const VerificationMeta(
     'syncStatus',
   );
@@ -1486,6 +1539,11 @@ class $PendingSalesTable extends PendingSales
     deviceSequence,
     voidOrRefundReason,
     localOrderId,
+    amountTendered,
+    paymentType,
+    serverName,
+    tableLabel,
+    orderType,
     syncStatus,
     syncError,
     syncAttemptCount,
@@ -1587,6 +1645,33 @@ class $PendingSalesTable extends PendingSales
         ),
       );
     }
+    if (data.containsKey('payment_type')) {
+      context.handle(
+        _paymentTypeMeta,
+        paymentType.isAcceptableOrUnknown(
+          data['payment_type']!,
+          _paymentTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('server_name')) {
+      context.handle(
+        _serverNameMeta,
+        serverName.isAcceptableOrUnknown(data['server_name']!, _serverNameMeta),
+      );
+    }
+    if (data.containsKey('table_label')) {
+      context.handle(
+        _tableLabelMeta,
+        tableLabel.isAcceptableOrUnknown(data['table_label']!, _tableLabelMeta),
+      );
+    }
+    if (data.containsKey('order_type')) {
+      context.handle(
+        _orderTypeMeta,
+        orderType.isAcceptableOrUnknown(data['order_type']!, _orderTypeMeta),
+      );
+    }
     if (data.containsKey('sync_status')) {
       context.handle(
         _syncStatusMeta,
@@ -1686,6 +1771,28 @@ class $PendingSalesTable extends PendingSales
         DriftSqlType.string,
         data['${effectivePrefix}local_order_id'],
       ),
+      amountTendered: $PendingSalesTable.$converteramountTenderedn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}amount_tendered'],
+        ),
+      ),
+      paymentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_type'],
+      ),
+      serverName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_name'],
+      ),
+      tableLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}table_label'],
+      ),
+      orderType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_type'],
+      ),
       syncStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
@@ -1720,6 +1827,10 @@ class $PendingSalesTable extends PendingSales
 
   static TypeConverter<Decimal, String> $converterdiscountAmount =
       const DecimalConverter();
+  static TypeConverter<Decimal, String> $converteramountTendered =
+      const DecimalConverter();
+  static TypeConverter<Decimal?, String?> $converteramountTenderedn =
+      NullAwareTypeConverter.wrap($converteramountTendered);
 }
 
 class PendingSale extends DataClass implements Insertable<PendingSale> {
@@ -1766,6 +1877,17 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
   /// No enforced FK (different ID space from `PendingSales.id`).
   final String? localOrderId;
 
+  /// Cash handed over.
+  final Decimal? amountTendered;
+
+  /// The exact `PaymentType.name`; [paymentMethod] merges QRIS and gift card.
+  final String? paymentType;
+  final String? serverName;
+  final String? tableLabel;
+
+  /// `OrderType.name`.
+  final String? orderType;
+
   /// Local sync state: `pending`, `syncing`, `failed`, `synced`.
   /// `syncing` is a row-claim marker used for cross-isolate concurrency safety.
   final String syncStatus;
@@ -1796,6 +1918,11 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     this.deviceSequence,
     this.voidOrRefundReason,
     this.localOrderId,
+    this.amountTendered,
+    this.paymentType,
+    this.serverName,
+    this.tableLabel,
+    this.orderType,
     required this.syncStatus,
     this.syncError,
     required this.syncAttemptCount,
@@ -1828,6 +1955,23 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     }
     if (!nullToAbsent || localOrderId != null) {
       map['local_order_id'] = Variable<String>(localOrderId);
+    }
+    if (!nullToAbsent || amountTendered != null) {
+      map['amount_tendered'] = Variable<String>(
+        $PendingSalesTable.$converteramountTenderedn.toSql(amountTendered),
+      );
+    }
+    if (!nullToAbsent || paymentType != null) {
+      map['payment_type'] = Variable<String>(paymentType);
+    }
+    if (!nullToAbsent || serverName != null) {
+      map['server_name'] = Variable<String>(serverName);
+    }
+    if (!nullToAbsent || tableLabel != null) {
+      map['table_label'] = Variable<String>(tableLabel);
+    }
+    if (!nullToAbsent || orderType != null) {
+      map['order_type'] = Variable<String>(orderType);
     }
     map['sync_status'] = Variable<String>(syncStatus);
     if (!nullToAbsent || syncError != null) {
@@ -1865,6 +2009,21 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
       localOrderId: localOrderId == null && nullToAbsent
           ? const Value.absent()
           : Value(localOrderId),
+      amountTendered: amountTendered == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amountTendered),
+      paymentType: paymentType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paymentType),
+      serverName: serverName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverName),
+      tableLabel: tableLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tableLabel),
+      orderType: orderType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(orderType),
       syncStatus: Value(syncStatus),
       syncError: syncError == null && nullToAbsent
           ? const Value.absent()
@@ -1899,6 +2058,11 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
         json['voidOrRefundReason'],
       ),
       localOrderId: serializer.fromJson<String?>(json['localOrderId']),
+      amountTendered: serializer.fromJson<Decimal?>(json['amountTendered']),
+      paymentType: serializer.fromJson<String?>(json['paymentType']),
+      serverName: serializer.fromJson<String?>(json['serverName']),
+      tableLabel: serializer.fromJson<String?>(json['tableLabel']),
+      orderType: serializer.fromJson<String?>(json['orderType']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       syncError: serializer.fromJson<String?>(json['syncError']),
       syncAttemptCount: serializer.fromJson<int>(json['syncAttemptCount']),
@@ -1922,6 +2086,11 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
       'deviceSequence': serializer.toJson<int?>(deviceSequence),
       'voidOrRefundReason': serializer.toJson<String?>(voidOrRefundReason),
       'localOrderId': serializer.toJson<String?>(localOrderId),
+      'amountTendered': serializer.toJson<Decimal?>(amountTendered),
+      'paymentType': serializer.toJson<String?>(paymentType),
+      'serverName': serializer.toJson<String?>(serverName),
+      'tableLabel': serializer.toJson<String?>(tableLabel),
+      'orderType': serializer.toJson<String?>(orderType),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'syncError': serializer.toJson<String?>(syncError),
       'syncAttemptCount': serializer.toJson<int>(syncAttemptCount),
@@ -1943,6 +2112,11 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     Value<int?> deviceSequence = const Value.absent(),
     Value<String?> voidOrRefundReason = const Value.absent(),
     Value<String?> localOrderId = const Value.absent(),
+    Value<Decimal?> amountTendered = const Value.absent(),
+    Value<String?> paymentType = const Value.absent(),
+    Value<String?> serverName = const Value.absent(),
+    Value<String?> tableLabel = const Value.absent(),
+    Value<String?> orderType = const Value.absent(),
     String? syncStatus,
     Value<String?> syncError = const Value.absent(),
     int? syncAttemptCount,
@@ -1965,6 +2139,13 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
         ? voidOrRefundReason.value
         : this.voidOrRefundReason,
     localOrderId: localOrderId.present ? localOrderId.value : this.localOrderId,
+    amountTendered: amountTendered.present
+        ? amountTendered.value
+        : this.amountTendered,
+    paymentType: paymentType.present ? paymentType.value : this.paymentType,
+    serverName: serverName.present ? serverName.value : this.serverName,
+    tableLabel: tableLabel.present ? tableLabel.value : this.tableLabel,
+    orderType: orderType.present ? orderType.value : this.orderType,
     syncStatus: syncStatus ?? this.syncStatus,
     syncError: syncError.present ? syncError.value : this.syncError,
     syncAttemptCount: syncAttemptCount ?? this.syncAttemptCount,
@@ -2003,6 +2184,19 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
       localOrderId: data.localOrderId.present
           ? data.localOrderId.value
           : this.localOrderId,
+      amountTendered: data.amountTendered.present
+          ? data.amountTendered.value
+          : this.amountTendered,
+      paymentType: data.paymentType.present
+          ? data.paymentType.value
+          : this.paymentType,
+      serverName: data.serverName.present
+          ? data.serverName.value
+          : this.serverName,
+      tableLabel: data.tableLabel.present
+          ? data.tableLabel.value
+          : this.tableLabel,
+      orderType: data.orderType.present ? data.orderType.value : this.orderType,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
@@ -2032,6 +2226,11 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
           ..write('deviceSequence: $deviceSequence, ')
           ..write('voidOrRefundReason: $voidOrRefundReason, ')
           ..write('localOrderId: $localOrderId, ')
+          ..write('amountTendered: $amountTendered, ')
+          ..write('paymentType: $paymentType, ')
+          ..write('serverName: $serverName, ')
+          ..write('tableLabel: $tableLabel, ')
+          ..write('orderType: $orderType, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('syncError: $syncError, ')
           ..write('syncAttemptCount: $syncAttemptCount, ')
@@ -2043,7 +2242,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     clientSaleId,
     status,
@@ -2055,13 +2254,18 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     deviceSequence,
     voidOrRefundReason,
     localOrderId,
+    amountTendered,
+    paymentType,
+    serverName,
+    tableLabel,
+    orderType,
     syncStatus,
     syncError,
     syncAttemptCount,
     lastAttemptAt,
     syncedAt,
     createdAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2077,6 +2281,11 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
           other.deviceSequence == this.deviceSequence &&
           other.voidOrRefundReason == this.voidOrRefundReason &&
           other.localOrderId == this.localOrderId &&
+          other.amountTendered == this.amountTendered &&
+          other.paymentType == this.paymentType &&
+          other.serverName == this.serverName &&
+          other.tableLabel == this.tableLabel &&
+          other.orderType == this.orderType &&
           other.syncStatus == this.syncStatus &&
           other.syncError == this.syncError &&
           other.syncAttemptCount == this.syncAttemptCount &&
@@ -2097,6 +2306,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
   final Value<int?> deviceSequence;
   final Value<String?> voidOrRefundReason;
   final Value<String?> localOrderId;
+  final Value<Decimal?> amountTendered;
+  final Value<String?> paymentType;
+  final Value<String?> serverName;
+  final Value<String?> tableLabel;
+  final Value<String?> orderType;
   final Value<String> syncStatus;
   final Value<String?> syncError;
   final Value<int> syncAttemptCount;
@@ -2115,6 +2329,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     this.deviceSequence = const Value.absent(),
     this.voidOrRefundReason = const Value.absent(),
     this.localOrderId = const Value.absent(),
+    this.amountTendered = const Value.absent(),
+    this.paymentType = const Value.absent(),
+    this.serverName = const Value.absent(),
+    this.tableLabel = const Value.absent(),
+    this.orderType = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.syncError = const Value.absent(),
     this.syncAttemptCount = const Value.absent(),
@@ -2134,6 +2353,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     this.deviceSequence = const Value.absent(),
     this.voidOrRefundReason = const Value.absent(),
     this.localOrderId = const Value.absent(),
+    this.amountTendered = const Value.absent(),
+    this.paymentType = const Value.absent(),
+    this.serverName = const Value.absent(),
+    this.tableLabel = const Value.absent(),
+    this.orderType = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.syncError = const Value.absent(),
     this.syncAttemptCount = const Value.absent(),
@@ -2158,6 +2382,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     Expression<int>? deviceSequence,
     Expression<String>? voidOrRefundReason,
     Expression<String>? localOrderId,
+    Expression<String>? amountTendered,
+    Expression<String>? paymentType,
+    Expression<String>? serverName,
+    Expression<String>? tableLabel,
+    Expression<String>? orderType,
     Expression<String>? syncStatus,
     Expression<String>? syncError,
     Expression<int>? syncAttemptCount,
@@ -2178,6 +2407,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
       if (voidOrRefundReason != null)
         'void_or_refund_reason': voidOrRefundReason,
       if (localOrderId != null) 'local_order_id': localOrderId,
+      if (amountTendered != null) 'amount_tendered': amountTendered,
+      if (paymentType != null) 'payment_type': paymentType,
+      if (serverName != null) 'server_name': serverName,
+      if (tableLabel != null) 'table_label': tableLabel,
+      if (orderType != null) 'order_type': orderType,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (syncError != null) 'sync_error': syncError,
       if (syncAttemptCount != null) 'sync_attempt_count': syncAttemptCount,
@@ -2199,6 +2433,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     Value<int?>? deviceSequence,
     Value<String?>? voidOrRefundReason,
     Value<String?>? localOrderId,
+    Value<Decimal?>? amountTendered,
+    Value<String?>? paymentType,
+    Value<String?>? serverName,
+    Value<String?>? tableLabel,
+    Value<String?>? orderType,
     Value<String>? syncStatus,
     Value<String?>? syncError,
     Value<int>? syncAttemptCount,
@@ -2218,6 +2457,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
       deviceSequence: deviceSequence ?? this.deviceSequence,
       voidOrRefundReason: voidOrRefundReason ?? this.voidOrRefundReason,
       localOrderId: localOrderId ?? this.localOrderId,
+      amountTendered: amountTendered ?? this.amountTendered,
+      paymentType: paymentType ?? this.paymentType,
+      serverName: serverName ?? this.serverName,
+      tableLabel: tableLabel ?? this.tableLabel,
+      orderType: orderType ?? this.orderType,
       syncStatus: syncStatus ?? this.syncStatus,
       syncError: syncError ?? this.syncError,
       syncAttemptCount: syncAttemptCount ?? this.syncAttemptCount,
@@ -2265,6 +2509,25 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     if (localOrderId.present) {
       map['local_order_id'] = Variable<String>(localOrderId.value);
     }
+    if (amountTendered.present) {
+      map['amount_tendered'] = Variable<String>(
+        $PendingSalesTable.$converteramountTenderedn.toSql(
+          amountTendered.value,
+        ),
+      );
+    }
+    if (paymentType.present) {
+      map['payment_type'] = Variable<String>(paymentType.value);
+    }
+    if (serverName.present) {
+      map['server_name'] = Variable<String>(serverName.value);
+    }
+    if (tableLabel.present) {
+      map['table_label'] = Variable<String>(tableLabel.value);
+    }
+    if (orderType.present) {
+      map['order_type'] = Variable<String>(orderType.value);
+    }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
@@ -2300,6 +2563,11 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
           ..write('deviceSequence: $deviceSequence, ')
           ..write('voidOrRefundReason: $voidOrRefundReason, ')
           ..write('localOrderId: $localOrderId, ')
+          ..write('amountTendered: $amountTendered, ')
+          ..write('paymentType: $paymentType, ')
+          ..write('serverName: $serverName, ')
+          ..write('tableLabel: $tableLabel, ')
+          ..write('orderType: $orderType, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('syncError: $syncError, ')
           ..write('syncAttemptCount: $syncAttemptCount, ')
@@ -17595,6 +17863,11 @@ typedef $$PendingSalesTableCreateCompanionBuilder =
       Value<int?> deviceSequence,
       Value<String?> voidOrRefundReason,
       Value<String?> localOrderId,
+      Value<Decimal?> amountTendered,
+      Value<String?> paymentType,
+      Value<String?> serverName,
+      Value<String?> tableLabel,
+      Value<String?> orderType,
       Value<String> syncStatus,
       Value<String?> syncError,
       Value<int> syncAttemptCount,
@@ -17615,6 +17888,11 @@ typedef $$PendingSalesTableUpdateCompanionBuilder =
       Value<int?> deviceSequence,
       Value<String?> voidOrRefundReason,
       Value<String?> localOrderId,
+      Value<Decimal?> amountTendered,
+      Value<String?> paymentType,
+      Value<String?> serverName,
+      Value<String?> tableLabel,
+      Value<String?> orderType,
       Value<String> syncStatus,
       Value<String?> syncError,
       Value<int> syncAttemptCount,
@@ -17746,6 +18024,32 @@ class $$PendingSalesTableFilterComposer
 
   ColumnFilters<String> get localOrderId => $composableBuilder(
     column: $table.localOrderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Decimal?, Decimal, String>
+  get amountTendered => $composableBuilder(
+    column: $table.amountTendered,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get paymentType => $composableBuilder(
+    column: $table.paymentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverName => $composableBuilder(
+    column: $table.serverName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tableLabel => $composableBuilder(
+    column: $table.tableLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderType => $composableBuilder(
+    column: $table.orderType,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17894,6 +18198,31 @@ class $$PendingSalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get amountTendered => $composableBuilder(
+    column: $table.amountTendered,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paymentType => $composableBuilder(
+    column: $table.paymentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverName => $composableBuilder(
+    column: $table.serverName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tableLabel => $composableBuilder(
+    column: $table.tableLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderType => $composableBuilder(
+    column: $table.orderType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
@@ -17983,6 +18312,30 @@ class $$PendingSalesTableAnnotationComposer
     column: $table.localOrderId,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<Decimal?, String> get amountTendered =>
+      $composableBuilder(
+        column: $table.amountTendered,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get paymentType => $composableBuilder(
+    column: $table.paymentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get serverName => $composableBuilder(
+    column: $table.serverName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tableLabel => $composableBuilder(
+    column: $table.tableLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get orderType =>
+      $composableBuilder(column: $table.orderType, builder: (column) => column);
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
@@ -18103,6 +18456,11 @@ class $$PendingSalesTableTableManager
                 Value<int?> deviceSequence = const Value.absent(),
                 Value<String?> voidOrRefundReason = const Value.absent(),
                 Value<String?> localOrderId = const Value.absent(),
+                Value<Decimal?> amountTendered = const Value.absent(),
+                Value<String?> paymentType = const Value.absent(),
+                Value<String?> serverName = const Value.absent(),
+                Value<String?> tableLabel = const Value.absent(),
+                Value<String?> orderType = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
                 Value<int> syncAttemptCount = const Value.absent(),
@@ -18121,6 +18479,11 @@ class $$PendingSalesTableTableManager
                 deviceSequence: deviceSequence,
                 voidOrRefundReason: voidOrRefundReason,
                 localOrderId: localOrderId,
+                amountTendered: amountTendered,
+                paymentType: paymentType,
+                serverName: serverName,
+                tableLabel: tableLabel,
+                orderType: orderType,
                 syncStatus: syncStatus,
                 syncError: syncError,
                 syncAttemptCount: syncAttemptCount,
@@ -18141,6 +18504,11 @@ class $$PendingSalesTableTableManager
                 Value<int?> deviceSequence = const Value.absent(),
                 Value<String?> voidOrRefundReason = const Value.absent(),
                 Value<String?> localOrderId = const Value.absent(),
+                Value<Decimal?> amountTendered = const Value.absent(),
+                Value<String?> paymentType = const Value.absent(),
+                Value<String?> serverName = const Value.absent(),
+                Value<String?> tableLabel = const Value.absent(),
+                Value<String?> orderType = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
                 Value<int> syncAttemptCount = const Value.absent(),
@@ -18159,6 +18527,11 @@ class $$PendingSalesTableTableManager
                 deviceSequence: deviceSequence,
                 voidOrRefundReason: voidOrRefundReason,
                 localOrderId: localOrderId,
+                amountTendered: amountTendered,
+                paymentType: paymentType,
+                serverName: serverName,
+                tableLabel: tableLabel,
+                orderType: orderType,
                 syncStatus: syncStatus,
                 syncError: syncError,
                 syncAttemptCount: syncAttemptCount,

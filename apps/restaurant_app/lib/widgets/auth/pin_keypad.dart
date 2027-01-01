@@ -222,7 +222,7 @@ class _KeypadKey extends StatelessWidget {
                   alpha: enabled ? 1 : 0.4,
                 )
               : Colors.transparent,
-      shape: const CircleBorder(),
+      shape: const RoundedRectangleBorder(borderRadius: Radii.card),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: enabled ? onTap : null,

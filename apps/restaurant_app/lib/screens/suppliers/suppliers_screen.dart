@@ -17,6 +17,7 @@ import '../../widgets/data_page/summary_metric_card.dart';
 import '../../widgets/dialogs/supplier_form_dialog.dart';
 import '../../utils/dialog_helper.dart';
 import '../../widgets/connection_status_pill.dart';
+import '../../widgets/toast.dart';
 
 /// Live search text for the suppliers table.
 final supplierSearchProvider = StateProvider<String>((ref) => '');
@@ -180,16 +181,11 @@ class SuppliersScreen extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(suppliersProvider.notifier).delete(supplier.id);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.supplierDeleted(supplier.name))),
-      );
+      Toast.success(AppStrings.supplierDeleted(supplier.name));
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.deleteFailed(e))),
-      );
+      Toast.danger(AppStrings.deleteFailed(e));
     }
   }
 }

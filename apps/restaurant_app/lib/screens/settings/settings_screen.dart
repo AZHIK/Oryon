@@ -243,7 +243,7 @@ class _SettingsCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: (live ? colors.primary : colors.onSurfaceVariant)
                           .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(Radii.sm),
+                      borderRadius: BorderRadius.circular(Radii.base),
                     ),
                     child: Icon(
                       entry.icon,

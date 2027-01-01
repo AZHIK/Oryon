@@ -23,6 +23,7 @@ import '../responsive_form_dialog.dart';
 import '../section_label.dart';
 import '../selectable_option_card.dart';
 import '../../screens/inventory/recipe_form_dialog.dart';
+import '../toast.dart';
 
 /// Opens the add/edit menu-item form over the current screen.
 ///
@@ -179,7 +180,6 @@ class _MenuItemFormDialogState extends ConsumerState<MenuItemFormDialog> {
 
     final form = ref.read(_provider);
     final isEdit = form.isEdit;
-    final messenger = ScaffoldMessenger.of(context);
 
     // Auto never takes a typed cost: a complete recipe snapshots its
     // current cost per unit, anything less stores unknown (zero — the
@@ -242,21 +242,13 @@ class _MenuItemFormDialogState extends ConsumerState<MenuItemFormDialog> {
       }
       if (!mounted) return;
       Navigator.of(context).pop(item);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            isEdit
-                ? '${item.name} updated'
-                : forceInactive
-                ? AppStrings.menuItemAddedInactive(item.name)
-                : '${item.name} added to inventory',
-          ),
-        ),
+      Toast.success(
+        isEdit ? '${item.name} updated' : forceInactive ? AppStrings.menuItemAddedInactive(item.name) : '${item.name} added to inventory',
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 
@@ -458,14 +450,14 @@ class _MenuItemFormDialogState extends ConsumerState<MenuItemFormDialog> {
             decoration: InputDecoration(
               hintText: AppStrings.descriptionExample,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 borderSide: BorderSide(color: context.semantic.hairline),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 borderSide: BorderSide(
                   color: context.colors.primary,
                   width: 1.5,
@@ -765,7 +757,7 @@ class _RecipeLinkSection extends ConsumerWidget {
           decoration: BoxDecoration(
             color:
                 context.colors.surfaceContainerHigh.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(Radii.pill),
+            borderRadius: BorderRadius.circular(Radii.base),
             border: Border.all(color: context.semantic.hairline),
           ),
           alignment: Alignment.centerLeft,
@@ -951,7 +943,7 @@ class _ReadOnlyStock extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
         decoration: BoxDecoration(
           color: colors.surfaceContainerHigh.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           border: Border.all(color: context.semantic.hairline),
         ),
         alignment: Alignment.centerLeft,
@@ -1003,7 +995,7 @@ class _ReadOnlyCost extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
         decoration: BoxDecoration(
           color: colors.surfaceContainerHigh.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           border: Border.all(color: context.semantic.hairline),
         ),
         alignment: Alignment.centerLeft,
@@ -1089,7 +1081,7 @@ class _SwitchTile extends StatelessWidget {
     return Material(
       color: colors.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(color: context.semantic.hairline),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1128,7 +1120,7 @@ class _InactiveNotice extends StatelessWidget {
     return Material(
       color: colors.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(color: context.semantic.hairline),
       ),
       clipBehavior: Clip.antiAlias,

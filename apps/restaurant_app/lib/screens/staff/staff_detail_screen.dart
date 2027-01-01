@@ -21,6 +21,7 @@ import '../../widgets/detail_page/detail_page_scaffold.dart';
 import '../../widgets/staff/role_badge.dart';
 import 'invite_staff_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// One staff member: who they are, what they can do, and what they have done.
 ///
@@ -191,20 +192,15 @@ class _OverflowMenu extends ConsumerWidget {
     }
     if (!context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     if (failures == 0) {
       // Leave before the record disappears out from under this screen.
       context.canPop() ? context.pop() : context.goNamed(AppRoute.staffName);
     }
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          failures == 0
-              ? AppStrings.memberRemoved(member.name)
-              : AppStrings.removeRolesFailed(member.name),
-        ),
-      ),
-    );
+    if (failures == 0) {
+      Toast.success(AppStrings.memberRemoved(member.name));
+    } else {
+      Toast.warning(AppStrings.removeRolesFailed(member.name));
+    }
   }
 }
 
@@ -321,26 +317,19 @@ class _AccessPanel extends ConsumerWidget {
     WidgetRef ref,
     StaffRoleAssignment assignment,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(staffMembersProvider.notifier).revokeRole(
         userId: member.id,
         roleId: assignment.roleId,
         storeId: assignment.storeId,
       );
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.roleRemovedFrom(assignment.displayName, member.name),
-          ),
-        ),
+      Toast.success(
+        AppStrings.roleRemovedFrom(assignment.displayName, member.name),
       );
     } on AuthException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.danger(e.message);
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.couldNotRemoveRole)),
-      );
+      Toast.danger(AppStrings.couldNotRemoveRole);
     }
   }
 }

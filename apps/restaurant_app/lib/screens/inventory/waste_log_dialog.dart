@@ -13,6 +13,7 @@ import '../../widgets/image_upload_field.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import 'stock_dialog_shared.dart';
+import '../../widgets/toast.dart';
 
 enum WasteReason {
   expired('wasteReasonExpired', 'Expired'),
@@ -97,7 +98,6 @@ class _WasteLogDialogState extends ConsumerState<WasteLogDialog> {
       // for the history to show evidence was attached.
       if (_photoName != null) AppStrings.wastePhotoEvidence(_photoName!),
     ];
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _submitting = true);
     try {
       await applyWaste(
@@ -108,23 +108,13 @@ class _WasteLogDialogState extends ConsumerState<WasteLogDialog> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.wasteLogged(
-              Fmt.quantity(amount),
-              widget.item.unit,
-              widget.item.name,
-            ),
-          ),
-        ),
+      Toast.success(
+        AppStrings.wasteLogged(Fmt.quantity(amount), widget.item.unit, widget.item.name),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.wasteFailed(e))),
-      );
+      Toast.danger(AppStrings.wasteFailed(e));
     }
   }
 

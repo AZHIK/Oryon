@@ -722,7 +722,7 @@ class NavChildTile extends ConsumerWidget {
     final spec = _destinations[index];
     return ListTile(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       selected: selected,
       selectedTileColor: colors.secondaryContainer,
@@ -844,7 +844,7 @@ class _ThemeToggleTile extends ConsumerWidget {
 
     return ListTile(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       leading: Icon(switch (themeMode) {
         ThemeMode.system => Icons.brightness_auto_rounded,

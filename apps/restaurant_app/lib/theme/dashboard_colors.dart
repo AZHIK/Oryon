@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'breakpoints.dart';
 
 /// One colour family: a soft fill to sit behind content, and a saturated shade
 /// of the same hue for the icon and text on top of it.
@@ -184,10 +185,10 @@ class DashboardPalette {
 
 /// Card geometry for the dashboard.
 ///
-/// Softer than the utilitarian tables elsewhere: rounder corners, no hairline
-/// border, and a shadow doing the work a border does on the other screens.
+/// Softer than the utilitarian tables elsewhere: no hairline border, and a
+/// shadow doing the work a border does on the other screens.
 abstract final class DashboardStyle {
-  static const BorderRadius radius = BorderRadius.all(Radius.circular(16));
+  static const BorderRadius radius = Radii.card;
   static const EdgeInsets cardPadding = EdgeInsets.all(20);
   static const EdgeInsets cardPaddingMobile = EdgeInsets.all(14);
 

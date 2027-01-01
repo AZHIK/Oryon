@@ -34,7 +34,7 @@ class CategoryPill extends StatelessWidget {
       elevation: selected ? 1 : 0,
       shadowColor: selected ? colors.primary : Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(
           color: selected ? colors.primary : context.semantic.hairline,
           width: selected ? 1.5 : 1,
@@ -69,7 +69,7 @@ class CategoryPill extends StatelessWidget {
                     color: selected
                         ? colors.onPrimary.withValues(alpha: 0.2)
                         : context.semantic.hairline,
-                    borderRadius: BorderRadius.circular(Radii.pill),
+                    borderRadius: BorderRadius.circular(Radii.base),
                   ),
                   child: Text(
                     AppStrings.quantityBadge(count),

@@ -93,7 +93,7 @@ class SalesDateRangeSelector extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: Insets.md),
         decoration: BoxDecoration(
           color: filled ? colors.primaryContainer : null,
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: BorderRadius.circular(Radii.base),
           border: Border.all(
             color: filled ? colors.primary : colors.outlineVariant,
           ),

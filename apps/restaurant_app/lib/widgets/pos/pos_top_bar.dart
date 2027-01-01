@@ -7,6 +7,7 @@ import '../../providers/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../nav_shell_scope.dart';
+import '../toast.dart';
 
 /// Search, barcode scan and the signed-in cashier.
 ///
@@ -96,9 +97,7 @@ class _PosTopBarState extends ConsumerState<PosTopBar> {
             tooltip: AppStrings.scanBarcode,
             // A real terminal hands this to a scanner service; the affordance
             // has to exist for the layout to be honest.
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(AppStrings.scannerNotConnected)),
-            ),
+            onPressed: () => Toast.warning(AppStrings.scannerNotConnected),
           ),
           if (!isMobile) ...[
             const SizedBox(width: Insets.md),
@@ -133,7 +132,7 @@ class _IconAction extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: BorderRadius.circular(Radii.base),
           side: BorderSide(color: context.semantic.hairline, width: 1),
         ),
         child: IconButton(

@@ -9,6 +9,7 @@ import '../../utils/phone_validation.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import '../../widgets/section_label.dart';
+import '../../widgets/toast.dart';
 
 /// Opens the add/edit customer form dialog. Returns the saved customer, or
 /// null if the dialog was dismissed without saving — the POS checkout
@@ -64,7 +65,6 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
     if (!_formKey.currentState!.validate()) return;
 
     final isEdit = widget.customer != null;
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
 
     final name = _name.text.trim();
@@ -94,19 +94,15 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
 
       if (!mounted) return;
       Navigator.of(context).pop(saved);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.customerSaved(saved.name, isEdit)),
-        ),
-      );
+      Toast.success(AppStrings.customerSaved(saved.name, isEdit));
     } on CustomerOfflineMutationException catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.warning(e.message);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 

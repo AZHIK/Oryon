@@ -11,6 +11,7 @@ import '../../theme/breakpoints.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import '../../widgets/section_label.dart';
+import '../../widgets/toast.dart';
 
 /// Opens the role form. Pass [existingRole] to edit, omit it to create.
 Future<void> showRoleFormDialog(
@@ -154,11 +155,8 @@ class _RoleFormDialogState extends ConsumerState<RoleFormDialog> {
       }
 
       if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.roleSaved(name, _isEdit))),
-      );
+      Toast.success(AppStrings.roleSaved(name, _isEdit));
     } on AuthException catch (e) {
       if (!mounted) return;
       setState(() {

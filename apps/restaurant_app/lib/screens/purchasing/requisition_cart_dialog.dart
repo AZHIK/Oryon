@@ -45,7 +45,7 @@ Future<String?> showRequisitionCart(BuildContext context) {
       isScrollControlled: true,
       isDismissible: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.base)),
       ),
       builder: (_) => const _CartSheet(),
     );
@@ -57,7 +57,7 @@ Future<String?> showRequisitionCart(BuildContext context) {
       insetPadding:
           EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(Radii.lg)),
+        borderRadius: Radii.card,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 640, maxHeight: 720),
@@ -118,7 +118,7 @@ class _CartSheet extends StatelessWidget {
                 height: 4,
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(Radii.pill),
+                  borderRadius: BorderRadius.circular(Radii.base),
                 ),
               ),
               const Expanded(child: _CartDialogBody(scrollController: null)),
@@ -434,7 +434,7 @@ class _CartLineRow extends ConsumerWidget {
                       horizontal: Insets.sm, vertical: Insets.xs),
                   decoration: BoxDecoration(
                     color: context.semantic.warningContainer,
-                    borderRadius: BorderRadius.circular(Radii.pill),
+                    borderRadius: BorderRadius.circular(Radii.base),
                   ),
                   child: Text(
                     AppStrings.reqPriceTbc,
@@ -582,7 +582,7 @@ class _CartFooter extends ConsumerWidget {
                 );
                 if (picked != null) notifier.setExpectedAt(picked);
               },
-              borderRadius: BorderRadius.circular(Radii.sm),
+              borderRadius: BorderRadius.circular(Radii.base),
               child: Padding(
                 padding:
                     const EdgeInsets.symmetric(vertical: Insets.sm),

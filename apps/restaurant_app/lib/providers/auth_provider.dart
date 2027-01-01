@@ -442,6 +442,9 @@ class AuthNotifier extends Notifier<AuthContext> {
           businessName: status?.businessName,
           fullName: output.fullName,
           email: output.email,
+          phone: phone ?? status?.phone,
+          isEmailVerified: status?.isEmailVerified ?? false,
+          isPhoneVerified: status?.isPhoneVerified ?? false,
         ),
       );
 

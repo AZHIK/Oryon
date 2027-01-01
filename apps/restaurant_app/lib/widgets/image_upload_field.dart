@@ -8,6 +8,7 @@ import '../constants/app_limits.dart';
 import '../constants/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/breakpoints.dart';
+import 'toast.dart';
 
 /// A square image dropzone: dashed outline and an upload prompt when empty,
 /// the picked image filling the same square once one is chosen.
@@ -77,9 +78,7 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
       if (!mounted) return;
       // A missing gallery on a desktop CI box, a denied permission on a
       // phone — either way the form stays usable without a photo.
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the image picker')),
-      );
+      Toast.danger('Could not open the image picker');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -117,11 +116,11 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
         color: enabled
             ? colors.outlineVariant
             : colors.outlineVariant.withValues(alpha: 0.5),
-        radius: Radii.md,
+        radius: Radii.base,
       ),
       child: Material(
         color: colors.surfaceContainerHigh.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? _pick : null,
@@ -182,7 +181,7 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
       fit: StackFit.expand,
       children: [
         Material(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: BorderRadius.circular(Radii.base),
           clipBehavior: Clip.antiAlias,
           color: colors.surfaceContainerHigh,
           child: Ink.image(
@@ -246,7 +245,7 @@ class _OverlayButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: Colors.black.withValues(alpha: 0.6),
-        shape: const CircleBorder(),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.card),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,

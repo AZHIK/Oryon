@@ -27,6 +27,7 @@ import '../../widgets/item_photo.dart';
 import 'recipe_form_dialog.dart';
 import 'cook_wizard_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Read-only view of one menu item: its till figures, its recipe and
 /// production, and — for counted lines — its movement ledger.
@@ -160,7 +161,7 @@ class _Thumbnail extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: ItemPhoto(
@@ -234,22 +235,15 @@ class _OverflowMenu extends ConsumerWidget {
 
   Future<void> _toggleArchive(BuildContext context, WidgetRef ref) async {
     final archived = !item.isArchived;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref
           .read(inventoryItemsProvider.notifier)
           .upsert(item.copyWith(isArchived: archived));
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            archived
-                ? AppStrings.itemArchived(item.name)
-                : AppStrings.itemRestored(item.name),
-          ),
-        ),
+      Toast.success(
+        archived ? AppStrings.itemArchived(item.name) : AppStrings.itemRestored(item.name),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 
@@ -274,7 +268,6 @@ class _OverflowMenu extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     context.canPop()
         ? context.pop()
         : context.goNamed(AppRoute.menuItemsName);
@@ -282,13 +275,9 @@ class _OverflowMenu extends ConsumerWidget {
     try {
       await ref.read(inventoryItemsProvider.notifier).delete(item.id);
       ref.read(stockMovementsProvider.notifier).clearForItem(item.id);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.itemDeleted(item.name))),
-      );
+      Toast.success(AppStrings.itemDeleted(item.name));
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.deleteFailed(e))),
-      );
+      Toast.danger(AppStrings.deleteFailed(e));
     }
   }
 }

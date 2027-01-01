@@ -13,6 +13,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../../utils/api_errors.dart';
 import '../settings/store_settings_screen.dart' show SettingSwitchTile;
+import '../../widgets/toast.dart';
 
 /// Detailed view of a single store with tabs for settings and staff.
 ///
@@ -226,9 +227,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
       await refreshStoreSetting(ref, widget.store.id);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppStrings.storeDetailsSaved)),
-        );
+        Toast.success(AppStrings.storeDetailsSaved);
       }
     } on DioException catch (e) {
       setState(() {
@@ -302,7 +301,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                           decoration: InputDecoration(
                             label: Text(AppStrings.latitudeLabel),
                             hintText: 'e.g., -6.7924',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                           ),
                         ),
                       ),
@@ -314,7 +313,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                           decoration: InputDecoration(
                             label: Text(AppStrings.longitudeLabel),
                             hintText: 'e.g., 39.2083',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                           ),
                         ),
                       ),
@@ -330,7 +329,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                     decoration: InputDecoration(
                       label: Text(AppStrings.storeEmailLabel),
                       hintText: 'contact@store.com',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                     ),
                   ),
                   const SizedBox(height: Insets.md),
@@ -340,7 +339,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                     decoration: InputDecoration(
                       label: Text(AppStrings.storePhoneLabel),
                       hintText: '+255 7XX XXX XXX',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                     ),
                   ),
                   const SizedBox(height: Insets.lg),
@@ -373,7 +372,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                     onChanged: (v) => setState(() => _currency = v ?? 'TZS'),
                     decoration: InputDecoration(
                       label: Text(AppStrings.storeCurrencyLabel),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                     ),
                   ),
                   const SizedBox(height: Insets.md),
@@ -396,7 +395,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                           decoration: InputDecoration(
                             label: Text(AppStrings.creditLimitLabel),
                             hintText: '10000',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                           ),
                         ),
                       ),
@@ -408,7 +407,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                           decoration: InputDecoration(
                             label: Text(AppStrings.maxPaymentTimeLabel),
                             hintText: '1440',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                           ),
                         ),
                       ),
@@ -434,7 +433,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                     decoration: InputDecoration(
                         label: Text(AppStrings.logoUrlLabel),
                       hintText: 'https://...',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.base)),
                     ),
                   ),
                 ],
@@ -503,9 +502,7 @@ class _StaffTab extends ConsumerWidget {
                       ),
                       FilledButton.icon(
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppStrings.addStaffComingSoon)),
-                          );
+                          Toast.info(AppStrings.addStaffComingSoon);
                         },
                         icon: const Icon(Icons.add_rounded, size: 18),
                         label: Text(AppStrings.add),

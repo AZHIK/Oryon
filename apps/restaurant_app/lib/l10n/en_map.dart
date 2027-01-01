@@ -1358,4 +1358,8 @@ const Map<String, String> kEnStrings = {
   'reqTbcBanner': 'Prices to confirm with the supplier: {items}.',
   'reqTerminalNote': 'This order is {state}.',
   'reqRemoveItem': 'Remove {item}',
+  'toastSuccess': 'Done',
+  'toastInfo': 'Good to know',
+  'toastWarning': 'Please check',
+  'toastDanger': 'Something went wrong',
 };

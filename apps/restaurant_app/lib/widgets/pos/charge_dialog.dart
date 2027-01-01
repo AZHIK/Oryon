@@ -26,6 +26,7 @@ import '../section_label.dart';
 import '../selectable_option_card.dart';
 import 'customer_picker.dart';
 import '../../utils/dialog_helper.dart';
+import '../toast.dart';
 
 /// Takes payment for the open order: pick a tender, count the cash, write the
 /// sale, reset the ticket.
@@ -102,20 +103,14 @@ Future<void> chargeOpenOrder(BuildContext context, WidgetRef ref) async {
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Sale saved, but printing failed. Check the printer connection.',
-            ),
-          ),
+        Toast.warning(
+          'Sale saved, but printing failed. Check the printer connection.',
         );
       }
     }
   }
   if (!context.mounted) return;
 
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
   // Plain words about where the sale lives: on the server, or on this
   // device only until internet is back (serverSaleId is set on sync).
   final online = ref.read(isOnlineProvider).valueOrNull ?? true;
@@ -124,16 +119,9 @@ Future<void> chargeOpenOrder(BuildContext context, WidgetRef ref) async {
             ? ' Saved on this device — sending now.'
             : ' Saved on this device — will send when internet is back.')
       : '';
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        '${AppStrings.orderCharged(order.id, Fmt.money(order.total), order.paymentType.label, change != null && change > 0 ? AppStrings.chargeChangePart(Fmt.money(change)) : '', printPart)}$queuedPart',
-      ),
-      action: SnackBarAction(
-        label: AppStrings.cartView,
-        onPressed: () => context.go(AppRoute.orderDetail(order.id)),
-      ),
-    ),
+  Toast.success(
+    '${AppStrings.orderCharged(order.id, Fmt.money(order.total), order.paymentType.label, change != null && change > 0 ? AppStrings.chargeChangePart(Fmt.money(change)) : '', printPart)}$queuedPart',
+    action: ToastAction(label: AppStrings.cartView, onPressed: () => context.go(AppRoute.orderDetail(order.id))),
   );
 }
 
@@ -272,7 +260,7 @@ class _NarrowPane extends ConsumerWidget {
           ),
           decoration: BoxDecoration(
             color: context.colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
           // The shared totals block — the same one the order panel and
           // the receipt use, so the amount due here cannot drift from
@@ -338,7 +326,7 @@ class _WideForm extends ConsumerWidget {
           ),
           decoration: BoxDecoration(
             color: context.colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
           // The shared totals block — the same one the order panel
           // and the receipt use, so the amount due here cannot drift
@@ -497,7 +485,7 @@ class _ChargePane extends ConsumerWidget {
       padding: const EdgeInsets.all(Insets.lg),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Column(
@@ -631,7 +619,7 @@ class _TerminalNotice extends StatelessWidget {
       padding: const EdgeInsets.all(Insets.lg),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Row(

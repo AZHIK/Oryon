@@ -38,7 +38,7 @@ class BrandMark extends ConsumerWidget {
                 ],
               )
             : null,
-        borderRadius: BorderRadius.circular(size * 0.35),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,

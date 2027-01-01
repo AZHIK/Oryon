@@ -194,7 +194,7 @@ class _QuickChip extends StatelessWidget {
           : colors.surfaceContainerHighest,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(
           color: emphasis ? colors.primary : context.semantic.hairline,
         ),
@@ -272,7 +272,7 @@ class _ChangeCallout extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Row(
         children: [

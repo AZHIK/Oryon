@@ -164,7 +164,7 @@ class _NotificationTile extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: colors.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(Radii.md),
+                  borderRadius: BorderRadius.circular(Radii.base),
                 ),
                 alignment: Alignment.center,
                 child: Icon(

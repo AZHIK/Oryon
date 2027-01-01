@@ -91,8 +91,25 @@ void main() {
 
       expect(today, greaterThan(0));
       expect(week, greaterThanOrEqualTo(today));
-      expect(month, greaterThanOrEqualTo(week));
+      // Week and month are not nested: early in a month the week reaches back
+      // into the previous one. Each contains today and sits inside all time.
+      expect(month, greaterThanOrEqualTo(today));
+      expect(all, greaterThanOrEqualTo(week));
       expect(all, greaterThan(month));
+    });
+
+    test('week starts on Monday and month on the 1st', () {
+      DateTime start(SalesDateRange range, DateTime now) =>
+          SalesFilters(range: range).window(now)!.start;
+
+      // Friday 1 January: the week began in the previous year.
+      final newYear = DateTime(2027, 1, 1, 15);
+      expect(start(SalesDateRange.week, newYear), DateTime(2026, 12, 28));
+      expect(start(SalesDateRange.month, newYear), DateTime(2027));
+
+      final midMonth = DateTime(2027, 1, 20, 15);
+      expect(start(SalesDateRange.week, midMonth), DateTime(2027, 1, 18));
+      expect(start(SalesDateRange.month, midMonth), DateTime(2027));
     });
 
     test('a custom range includes both end days', () async {

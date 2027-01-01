@@ -12,6 +12,7 @@ import '../../utils/dialog_helper.dart';
 import '../../widgets/data_page/status_badge.dart';
 import '../../widgets/data_page/summary_metric_card.dart';
 import 'courier_form_dialog.dart';
+import '../../widgets/toast.dart';
 
 class CouriersScreen extends ConsumerWidget {
   const CouriersScreen({super.key});
@@ -134,13 +135,13 @@ class _CourierTile extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: Insets.md),
       padding: const EdgeInsets.all(Insets.md),
-      decoration: BoxDecoration(border: Border.all(color: context.semantic.hairline), borderRadius: BorderRadius.circular(Insets.md)),
+      decoration: BoxDecoration(border: Border.all(color: context.semantic.hairline), borderRadius: BorderRadius.circular(Radii.base)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(width: 48, height: 48, decoration: BoxDecoration(color: context.colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(Insets.md)), alignment: Alignment.center, child: Icon(Icons.person_rounded, color: context.colors.onSurfaceVariant)),
+              Container(width: 48, height: 48, decoration: BoxDecoration(color: context.colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(Radii.base)), alignment: Alignment.center, child: Icon(Icons.person_rounded, color: context.colors.onSurfaceVariant)),
               const SizedBox(width: Insets.md),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(courier.name, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)), const SizedBox(height: Insets.xs), Text(courier.phone, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant))])),
               StatusBadge(label: courier.status.label, tone: tone, dense: true),
@@ -185,14 +186,13 @@ class _CourierTile extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Insets.md),
-          Container(padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm), decoration: BoxDecoration(color: context.colors.surfaceContainerLowest, borderRadius: BorderRadius.circular(Insets.sm)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.two_wheeler_rounded, size: 16, color: context.colors.onSurfaceVariant), const SizedBox(width: Insets.xs), Text(courier.vehicle.isEmpty ? AppStrings.emDash : courier.vehicle, style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant))])),
+          Container(padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm), decoration: BoxDecoration(color: context.colors.surfaceContainerLowest, borderRadius: BorderRadius.circular(Radii.base)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.two_wheeler_rounded, size: 16, color: context.colors.onSurfaceVariant), const SizedBox(width: Insets.xs), Text(courier.vehicle.isEmpty ? AppStrings.emDash : courier.vehicle, style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant))])),
         ],
       ),
     );
   }
 
   Future<void> _toggleActive(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref
           .read(couriersProvider.notifier)
@@ -201,11 +201,9 @@ class _CourierTile extends ConsumerWidget {
             courier.status != CourierStatus.active,
           );
     } on CourierApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.danger(e.message);
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.saveFailed(e))),
-      );
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 
@@ -229,18 +227,13 @@ class _CourierTile extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(couriersProvider.notifier).remove(courier.id);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.courierDeleted(courier.name))),
-      );
+      Toast.success(AppStrings.courierDeleted(courier.name));
     } on CourierApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.danger(e.message);
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.saveFailed(e))),
-      );
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 }

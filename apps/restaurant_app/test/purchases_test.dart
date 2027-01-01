@@ -31,6 +31,7 @@ import 'package:restaurant_pos/services/purchase_api_service.dart';
 import 'package:restaurant_pos/theme/app_theme.dart';
 
 import 'test_helpers/test_container.dart';
+import 'package:restaurant_pos/widgets/toast.dart';
 
 Map<String, dynamic> _orderJson(String id, String status) => {
   'id': id,
@@ -115,6 +116,7 @@ Future<void> pumpScreen(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
+        builder: (_, child) => ToastHost(child: child!),
         theme: AppTheme.light(),
         home: Scaffold(body: screen),
       ),

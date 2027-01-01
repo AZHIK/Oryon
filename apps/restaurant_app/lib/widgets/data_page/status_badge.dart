@@ -82,7 +82,7 @@ class StatusBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

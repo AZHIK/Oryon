@@ -256,7 +256,7 @@ class _SortButton extends StatelessWidget {
           horizontal: iconOnly ? Insets.md : Insets.lg,
         ),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: BorderRadius.circular(Radii.base),
           border: Border.all(color: colors.outlineVariant),
         ),
         child: Row(

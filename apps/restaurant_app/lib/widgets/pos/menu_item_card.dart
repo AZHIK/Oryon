@@ -159,7 +159,7 @@ class _Artwork extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: context.semantic.dangerContainer,
-                      borderRadius: BorderRadius.circular(Radii.pill),
+                      borderRadius: BorderRadius.circular(Radii.base),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -212,7 +212,7 @@ class _QuantityBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
           color: colors.primary,
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
         ),
         alignment: Alignment.center,
         child: Text(

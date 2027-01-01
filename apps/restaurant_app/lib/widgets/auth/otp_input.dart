@@ -147,7 +147,7 @@ class _DigitBoxState extends State<_DigitBox> {
       curve: Curves.easeOut,
       decoration: isMobile
           ? BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.md),
+              borderRadius: BorderRadius.circular(Radii.base),
               border: Border.all(
                 color: borderColor,
                 width: _focused || widget.hasError ? 1.8 : 1,
@@ -159,7 +159,7 @@ class _DigitBoxState extends State<_DigitBox> {
               color: filled && !widget.hasError
                   ? colors.primary.withValues(alpha: 0.06)
                   : colors.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(Radii.md),
+              borderRadius: BorderRadius.circular(Radii.base),
               border: Border.all(
                 color: borderColor,
                 width: _focused || widget.hasError ? 1.8 : 1,

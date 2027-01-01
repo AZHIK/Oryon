@@ -18,6 +18,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.warningContainer,
     required this.danger,
     required this.dangerContainer,
+    required this.info,
+    required this.infoContainer,
     required this.hairline,
   });
 
@@ -29,6 +31,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color warningContainer;
   final Color danger;
   final Color dangerContainer;
+  final Color info;
+  final Color infoContainer;
 
   /// Low-contrast divider colour for table rows and panel edges.
   final Color hairline;
@@ -36,12 +40,14 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   static const light = AppSemanticColors(
     success: Color(0xFF157F4B),
     onSuccess: Color(0xFFFFFFFF),
-    successContainer: Color(0xFFDFF5E8),
+    successContainer: Color(0xFFE6F8EE),
     warning: Color(0xFF8A5A00),
     onWarning: Color(0xFFFFFFFF),
     warningContainer: Color(0xFFFDF0D5),
     danger: Color(0xFFB3261E),
     dangerContainer: Color(0xFFFCE9E7),
+    info: Color(0xFF1D5FAF),
+    infoContainer: Color(0xFFE4EFFC),
     hairline: Color(0x14000000),
   );
 
@@ -54,6 +60,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     warningContainer: Color(0xFF453515),
     danger: Color(0xFFFFB4AB),
     dangerContainer: Color(0xFF4E1F1B),
+    info: Color(0xFF9CC7FF),
+    infoContainer: Color(0xFF17324F),
     hairline: Color(0x1FFFFFFF),
   );
 
@@ -67,6 +75,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     Color? warningContainer,
     Color? danger,
     Color? dangerContainer,
+    Color? info,
+    Color? infoContainer,
     Color? hairline,
   }) {
     return AppSemanticColors(
@@ -78,6 +88,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       warningContainer: warningContainer ?? this.warningContainer,
       danger: danger ?? this.danger,
       dangerContainer: dangerContainer ?? this.dangerContainer,
+      info: info ?? this.info,
+      infoContainer: infoContainer ?? this.infoContainer,
       hairline: hairline ?? this.hairline,
     );
   }
@@ -98,6 +110,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       warningContainer: Color.lerp(warningContainer, other.warningContainer, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       dangerContainer: Color.lerp(dangerContainer, other.dangerContainer, t)!,
+      info: Color.lerp(info, other.info, t)!,
+      infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
     );
   }
@@ -213,15 +227,15 @@ abstract final class AppTheme {
         ),
         hintStyle: TextStyle(color: scheme.onSurfaceVariant),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           borderSide: BorderSide(color: semantic.hairline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           borderSide: BorderSide(color: semantic.hairline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
       ),
@@ -237,7 +251,7 @@ abstract final class AppTheme {
             letterSpacing: 0,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
         ),
       ),
@@ -253,13 +267,14 @@ abstract final class AppTheme {
             letterSpacing: 0,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          shape: const RoundedRectangleBorder(borderRadius: Radii.card),
           textStyle: const TextStyle(
             fontFamily: _fontFamily,
             fontSize: 14,
@@ -272,7 +287,7 @@ abstract final class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.pill),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
         ),
       ),
@@ -280,7 +295,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         side: BorderSide(color: semantic.hairline),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
         ),
         labelStyle: TextStyle(
           fontFamily: _fontFamily,
@@ -291,12 +306,52 @@ abstract final class AppTheme {
         ),
       ),
 
+      // Material gives each of these its own, rounder default shape.
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          shape: const RoundedRectangleBorder(borderRadius: Radii.card),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          shape: const RoundedRectangleBorder(borderRadius: Radii.card),
+        ),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        shape: RoundedRectangleBorder(borderRadius: Radii.card),
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        shape: RoundedRectangleBorder(borderRadius: Radii.card),
+      ),
+      menuTheme: const MenuThemeData(
+        style: MenuStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: Radii.card),
+          ),
+        ),
+      ),
+      datePickerTheme: const DatePickerThemeData(
+        shape: RoundedRectangleBorder(borderRadius: Radii.card),
+        rangePickerShape: RoundedRectangleBorder(borderRadius: Radii.card),
+        dayShape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: Radii.card),
+        ),
+      ),
+      timePickerTheme: const TimePickerThemeData(
+        shape: RoundedRectangleBorder(borderRadius: Radii.card),
+        hourMinuteShape: RoundedRectangleBorder(borderRadius: Radii.card),
+        dayPeriodShape: RoundedRectangleBorder(borderRadius: Radii.card),
+      ),
+
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 68,
         indicatorColor: scheme.primaryContainer,
+        indicatorShape: const RoundedRectangleBorder(
+          borderRadius: Radii.card,
+        ),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
@@ -313,6 +368,9 @@ abstract final class AppTheme {
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surface,
         indicatorColor: scheme.primaryContainer,
+        indicatorShape: const RoundedRectangleBorder(
+          borderRadius: Radii.card,
+        ),
         useIndicator: true,
         labelType: NavigationRailLabelType.none,
         selectedLabelTextStyle: TextStyle(
@@ -336,7 +394,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.base)),
         ),
       ),
 
@@ -344,14 +402,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.lg),
-        ),
-      ),
-
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.md),
+          borderRadius: BorderRadius.circular(Radii.base),
         ),
       ),
 

@@ -8,6 +8,7 @@ import '../../printing/thermal_printer_service.dart';
 import '../../providers/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import 'thermal_receipt_preview.dart';
+import '../toast.dart';
 
 /// Paper preview of the claim coupon with sample data, mirroring the receipt's
 /// sample preview in Store Settings.
@@ -96,18 +97,10 @@ Future<void> showCouponPreviewDialog(
               await printCouponForOrder(ref, order);
               if (!context.mounted) return;
               Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(AppStrings.couponSent(order.id))),
-              );
+              Toast.success(AppStrings.couponSent(order.id));
             } catch (_) {
               if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Unable to print. Check the printer connection.',
-                  ),
-                ),
-              );
+              Toast.danger('Unable to print. Check the printer connection.');
             }
           },
           icon: const Icon(Icons.print_outlined, size: 18),

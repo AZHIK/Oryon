@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../responsive_form_dialog.dart';
 import '../section_label.dart';
+import '../toast.dart';
 
 /// Opens the courier assignment dialog for a delivery order.
 Future<void> showAssignCourierDialog(
@@ -51,7 +52,7 @@ class _AssignCourierDialog extends ConsumerWidget {
               padding: const EdgeInsets.all(Insets.md),
               decoration: BoxDecoration(
                 color: context.colors.primaryContainer,
-                borderRadius: BorderRadius.circular(Insets.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 border: Border.all(
                   color: context.colors.primary,
                 ),
@@ -126,7 +127,7 @@ class _AssignCourierDialog extends ConsumerWidget {
                   color: isCurrently
                       ? context.colors.primaryContainer
                       : context.colors.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(Insets.md),
+                  borderRadius: BorderRadius.circular(Radii.base),
                   child: InkWell(
                     onTap: () {
                       ref.read(ordersProvider.notifier).setOrderCourier(
@@ -134,15 +135,8 @@ class _AssignCourierDialog extends ConsumerWidget {
                             courier.id,
                           );
                       Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            AppStrings.courierAssigned(
-                              courier.name,
-                              order.id,
-                            ),
-                          ),
-                        ),
+                      Toast.success(
+                        AppStrings.courierAssigned(courier.name, order.id),
                       );
                     },
                     child: Container(
@@ -153,7 +147,7 @@ class _AssignCourierDialog extends ConsumerWidget {
                               ? context.colors.primary
                               : context.semantic.hairline,
                         ),
-                        borderRadius: BorderRadius.circular(Insets.md),
+                        borderRadius: BorderRadius.circular(Radii.base),
                       ),
                       child: Row(
                         children: [

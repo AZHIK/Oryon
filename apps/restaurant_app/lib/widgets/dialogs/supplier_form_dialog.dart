@@ -9,6 +9,7 @@ import '../../utils/phone_validation.dart';
 import '../labeled_form_field.dart';
 import '../responsive_form_dialog.dart';
 import '../section_label.dart';
+import '../toast.dart';
 
 /// Opens the add/edit supplier form dialog. Returns the saved supplier, or
 /// null if the dialog was dismissed without saving — supplier pickers use
@@ -66,7 +67,6 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
     if (!_formKey.currentState!.validate()) return;
 
     final isEdit = widget.supplier != null;
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
 
     final name = _name.text.trim();
@@ -99,13 +99,11 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
 
       if (!mounted) return;
       Navigator.of(context).pop(saved);
-      messenger.showSnackBar(
-        SnackBar(content: Text(isEdit ? '${saved.name} updated' : '${saved.name} added')),
-      );
+      Toast.success(isEdit ? '${saved.name} updated' : '${saved.name} added');
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 

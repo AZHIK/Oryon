@@ -16,6 +16,7 @@ import '../labeled_form_field.dart';
 import '../responsive_form_dialog.dart';
 import '../section_label.dart';
 import '../selectable_option_card.dart';
+import '../toast.dart';
 
 /// Opens the add/edit grocery form over the current screen.
 ///
@@ -127,24 +128,19 @@ class _GroceryFormDialogState extends ConsumerState<GroceryFormDialog> {
     if (!_formKey.currentState!.validate()) return;
 
     final isEdit = ref.read(_provider).isEdit;
-    final messenger = ScaffoldMessenger.of(context);
 
     setState(() => _saving = true);
     try {
       final item = await ref.read(_provider.notifier).save();
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            isEdit ? '${item.name} updated' : '${item.name} added to inventory',
-          ),
-        ),
+      Toast.success(
+        isEdit ? '${item.name} updated' : '${item.name} added to inventory',
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 
@@ -293,14 +289,14 @@ class _GroceryFormDialogState extends ConsumerState<GroceryFormDialog> {
             decoration: InputDecoration(
               hintText: AppStrings.descriptionExample,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 borderSide: BorderSide(color: context.semantic.hairline),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 borderSide: BorderSide(
                   color: context.colors.primary,
                   width: 1.5,
@@ -545,7 +541,7 @@ class _ReadOnlyStock extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
         decoration: BoxDecoration(
           color: colors.surfaceContainerHigh.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           border: Border.all(color: context.semantic.hairline),
         ),
         alignment: Alignment.centerLeft,
@@ -598,7 +594,7 @@ class _SwitchTile extends StatelessWidget {
     return Material(
       color: colors.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(color: context.semantic.hairline),
       ),
       clipBehavior: Clip.antiAlias,

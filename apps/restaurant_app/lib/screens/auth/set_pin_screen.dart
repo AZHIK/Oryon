@@ -12,7 +12,7 @@ import '../../router/app_router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../../widgets/auth/auth_scaffold.dart';
-import '../../widgets/auth/pin_keypad.dart';
+import '../../widgets/auth/pin_entry.dart';
 
 abstract final class SetPinKeys {
   static const dots = Key('setPin.dots');
@@ -55,30 +55,16 @@ class _SetPinScreenState extends ConsumerState<SetPinScreen> {
 
   String get _current => _confirming ? _confirm : _first;
 
-  void _onDigit(String digit) {
-    if (_saved || _current.length >= _pinLength) return;
-
+  void _onChanged(String value) {
     setState(() {
       _error = null;
       if (_confirming) {
-        _confirm += digit;
+        _confirm = value;
       } else {
-        _first += digit;
+        _first = value;
       }
     });
-
-    if (_current.length == _pinLength) _advance();
-  }
-
-  void _onBackspace() {
-    if (_saved || _current.isEmpty) return;
-    setState(() {
-      if (_confirming) {
-        _confirm = _confirm.substring(0, _confirm.length - 1);
-      } else {
-        _first = _first.substring(0, _first.length - 1);
-      }
-    });
+    if (value.length == _pinLength) _advance();
   }
 
   Future<void> _advance() async {
@@ -146,62 +132,43 @@ class _SetPinScreenState extends ConsumerState<SetPinScreen> {
               onPressed: () => context.go(AppRoute.account()),
             )
           : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PinDots(
-            key: SetPinKeys.dots,
-            length: _pinLength,
-            filled: _current.length,
-            error: _error != null,
-            success: _saved,
-            shakeToken: _shakeToken,
-          ),
-          const SizedBox(height: Insets.md),
-          // Reserved whether or not there is a message, so the keypad does not
-          // jump up the screen the moment an error clears.
-          SizedBox(
-            height: 34,
-            child: Center(
-              child: _saved
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 16,
-                          color: context.semantic.success,
-                        ),
-                        const SizedBox(width: Insets.sm),
-                        Text(
-                          AppStrings.pinSaved,
-                          style: context.text.bodySmall?.copyWith(
-                            color: context.semantic.success,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    )
-                  : _error == null
-                  ? null
-                  : Text(
-                      _error!,
-                      key: SetPinKeys.error,
-                      textAlign: TextAlign.center,
-                      style: context.text.bodySmall?.copyWith(
-                        color: context.semantic.danger,
-                      ),
+      child: PinEntry(
+        indicatorKey: SetPinKeys.dots,
+        length: _pinLength,
+        value: _current,
+        onChanged: _onChanged,
+        error: _error != null,
+        success: _saved,
+        shakeToken: _shakeToken,
+        status: _saved
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: context.semantic.success,
+                  ),
+                  const SizedBox(width: Insets.sm),
+                  Text(
+                    AppStrings.pinSaved,
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.semantic.success,
+                      fontWeight: FontWeight.w600,
                     ),
-            ),
-          ),
-          const SizedBox(height: Insets.sm),
-          PinKeypad(
-            enabled: !_saved,
-            onDigit: _onDigit,
-            onBackspace: _onBackspace,
-          ),
-        ],
+                  ),
+                ],
+              )
+            : _error == null
+            ? null
+            : Text(
+                _error!,
+                key: SetPinKeys.error,
+                textAlign: TextAlign.center,
+                style: context.text.bodySmall?.copyWith(
+                  color: context.semantic.danger,
+                ),
+              ),
       ),
     );
   }

@@ -29,6 +29,7 @@ import '../../providers/sync_status_provider.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Whether the terminal may be moved to [target]: the switch permission plus
 /// business-staff status. The backend re-checks both on the switch endpoint;
@@ -147,10 +148,9 @@ Future<void> _executeSwitch(
   if (!context.mounted) return;
   // Captured before any async gap: provider invalidation below rebuilds the
   // settings page, and lookups on an unmounted context throw — which used to
-  // strand this overlay open with no way out. These three are long-lived
-  // (root navigator, root messenger, app router), so they stay valid.
+  // strand this overlay open with no way out. Both are long-lived
+  // (root navigator, app router), so they stay valid.
   final navigator = Navigator.of(context, rootNavigator: true);
-  final messenger = ScaffoldMessenger.of(context);
   final router = GoRouter.of(context);
 
   var overlayOpen = false;
@@ -184,9 +184,7 @@ Future<void> _executeSwitch(
 
   Future<void> fail(String detail) async {
     await dismissOverlay();
-    messenger.showSnackBar(
-      SnackBar(content: Text(AppStrings.switchFailed(detail))),
-    );
+    Toast.danger(AppStrings.switchFailed(detail));
   }
 
   try {
@@ -210,9 +208,7 @@ Future<void> _executeSwitch(
   }
 
   await dismissOverlay();
-  messenger.showSnackBar(
-    SnackBar(content: Text(AppStrings.switchedTo(target.name))),
-  );
+  Toast.success(AppStrings.switchedTo(target.name));
   router.goNamed(AppRoute.dashboardName);
 }
 
@@ -336,22 +332,16 @@ Future<void> retryStoreTokenRefresh(BuildContext context, WidgetRef ref) async {
     if (ok) {
       ref.read(storeTokenRefreshPendingProvider.notifier).state = false;
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppStrings.storeTokenRefreshed)),
-        );
+        Toast.success(AppStrings.storeTokenRefreshed);
       }
     }
   } on AuthException catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.switchFailed(e.message))),
-      );
+      Toast.danger(AppStrings.switchFailed(e.message));
     }
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.switchFailed(e.toString()))),
-      );
+      Toast.danger(AppStrings.switchFailed(e.toString()));
     }
   }
 }

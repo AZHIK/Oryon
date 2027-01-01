@@ -8,6 +8,7 @@ import '../../printing/thermal_printer_service.dart';
 import '../../providers/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import 'thermal_receipt_preview.dart';
+import '../toast.dart';
 
 /// Paper preview of the standard thermal receipt with sample data, so the owner
 /// can approve the 80mm format from Store Settings without a real sale.
@@ -110,25 +111,12 @@ Future<void> showReceiptPreviewDialog(
               await printReceiptForOrder(ref, order);
               if (!context.mounted) return;
               Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    AppStrings.receiptSentWithNumber(
-                      ref.read(receiptPrefixProvider),
-                      order.receiptSuffix,
-                    ),
-                  ),
-                ),
+              Toast.success(
+                AppStrings.receiptSentWithNumber(ref.read(receiptPrefixProvider), order.receiptSuffix),
               );
             } catch (_) {
               if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Unable to print. Check the printer connection.',
-                  ),
-                ),
-              );
+              Toast.danger('Unable to print. Check the printer connection.');
             }
           },
           icon: const Icon(Icons.print_outlined, size: 18),

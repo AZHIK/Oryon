@@ -76,6 +76,10 @@ PaymentType paymentMethodFromBackend(String method) => switch (method) {
 /// itself, which is not a pretty ticket number, but that sale was never
 /// rung up on this till in the first place.
 ///
+/// [local] is that same outbox row, and restores what the backend does not
+/// store (cash tendered, server, table, order type, exact payment type), so a
+/// reprinted receipt matches the one printed when the sale was charged.
+///
 /// Quantity is rounded to an [int]: the backend's `Decimal` quantity exists
 /// to support fractional stock (kg/L raw materials), but every sale this
 /// app itself creates comes from the till's cart, which only ever sells
@@ -95,6 +99,7 @@ Order orderFromCachedRow({
   required List<CachedSaleLineItem> lines,
   required Map<String, CachedItem> itemsById,
   String? localOrderId,
+  PendingSale? local,
 }) {
   final orderLines = [
     for (final line in lines)
@@ -118,7 +123,16 @@ Order orderFromCachedRow({
     serverSaleId: sale.id,
     lines: orderLines,
     placedAt: sale.occurredAt,
-    paymentType: paymentMethodFromBackend(sale.paymentMethod),
+    paymentType:
+        PaymentType.values.asNameMap()[local?.paymentType] ??
+        paymentMethodFromBackend(sale.paymentMethod),
+    orderType:
+        OrderType.values.asNameMap()[local?.orderType] ?? OrderType.dineIn,
+    tableLabel: local?.tableLabel,
+    serverName: local?.serverName ?? 'House',
+    amountTendered: local?.amountTendered == null
+        ? null
+        : _toDouble(local!.amountTendered!),
     status: orderStatusFromBackend(sale.status),
     taxRate: taxableAmount > 0 ? taxAmount / taxableAmount : 0,
     discountRate: subtotal > 0 ? discountAmount / subtotal : 0,

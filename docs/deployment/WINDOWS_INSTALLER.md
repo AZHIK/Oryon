@@ -211,6 +211,6 @@ reputation over time.
 - Window title and executable name: `windows/runner/main.cpp` (`L"Oryon"`) and
   `BINARY_NAME` in `windows/CMakeLists.txt` (`oryon.exe`).
 - File properties (company, product, copyright): `windows/runner/Runner.rc`.
-- Icons: replace `windows/runner/resources/app_icon.ico` (multi-size ICO) and
-  `assets/` brand images. The current icon is Flutter's placeholder.
+- Icons: replace the artwork in `AppIcons/`, then run
+  `python scripts/generate_app_icons.py` to regenerate every platform's icon.
 - Installer text and icon: `windows/installer/oryon.iss`.

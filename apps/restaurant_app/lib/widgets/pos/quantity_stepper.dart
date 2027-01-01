@@ -30,7 +30,7 @@ class QuantityStepper extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -84,7 +84,7 @@ class _StepButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        customBorder: const CircleBorder(),
+        borderRadius: Radii.card,
         child: SizedBox(
           height: side,
           width: side,

@@ -20,6 +20,7 @@ import '../../widgets/finance/finance_tab_bar.dart';
 import 'other_expense_filter_panel.dart';
 import '../../widgets/dialogs/other_expense_form_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 class OtherExpensesScreen extends ConsumerWidget {
   const OtherExpensesScreen({super.key});
@@ -175,16 +176,11 @@ class OtherExpensesScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(otherExpensesProvider.notifier).delete(expense.id);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.expenseDeleted(expense.description)),
-        ),
-      );
+      Toast.success(AppStrings.expenseDeleted(expense.description));
     } on FinanceOfflineMutationException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.warning(e.message);
     }
   }
 

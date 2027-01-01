@@ -63,7 +63,7 @@ class StockItemContext extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: colors.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(Radii.sm),
+              borderRadius: BorderRadius.circular(Radii.base),
             ),
             child: ItemPhoto(
               emoji: item.emoji,
@@ -183,14 +183,14 @@ class StockNotesField extends StatelessWidget {
           // The pill border the theme applies to single-line inputs looks
           // wrong wrapped around a two-line box.
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
             borderSide: BorderSide(color: context.semantic.hairline),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
             borderSide: BorderSide(color: context.colors.primary, width: 1.5),
           ),
         ),
@@ -230,7 +230,7 @@ class StockPreviewLine extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: accent.withValues(alpha: 0.25)),
       ),
       child: Row(
@@ -416,7 +416,7 @@ class SimpleWeighLine extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: context.colors.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(Radii.pill),
+                          borderRadius: BorderRadius.circular(Radii.base),
                         ),
                         child: Text(
                           'Main item',

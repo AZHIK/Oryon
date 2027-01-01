@@ -867,6 +867,9 @@ user population and can manage money/inventory.
 
 ### SEC-17 — Unverified registration receives full tokens; enumeration (P2)
 
+**Status: fixed.** `POST /auth/register` was removed. Accounts are created by
+the OTP flow, which returns tokens only after the code is confirmed.
+
 **Evidence**
 
 - `POST /api/v1/auth/register` creates an `ACTIVE` user, sets

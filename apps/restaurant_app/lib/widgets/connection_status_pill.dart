@@ -56,7 +56,7 @@ class ConnectionStatusPill extends ConsumerWidget {
     return Tooltip(
       message: 'Tap to see what is sent and what is still waiting.',
       child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
         onTap: () => showSyncStatusSheet(context),
         child: Container(
           padding: const EdgeInsets.symmetric(
@@ -64,7 +64,7 @@ class ConnectionStatusPill extends ConsumerWidget {
             vertical: Insets.xs + 2,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.pill),
+            borderRadius: BorderRadius.circular(Radii.base),
             border: Border.all(color: context.semantic.hairline),
             color: !online
                 ? colors.surfaceContainerHigh
@@ -177,7 +177,7 @@ class _SyncStatusSheet extends ConsumerWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Radii.pill),
+                  borderRadius: BorderRadius.circular(Radii.base),
                   border: Border.all(color: context.semantic.hairline),
                 ),
                 child: Text(
@@ -204,7 +204,7 @@ class _SyncStatusSheet extends ConsumerWidget {
               padding: const EdgeInsets.all(Insets.md),
               decoration: BoxDecoration(
                 color: colors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 border: Border.all(color: context.semantic.hairline),
               ),
               child: const Text(
@@ -220,7 +220,7 @@ class _SyncStatusSheet extends ConsumerWidget {
               decoration: BoxDecoration(
                 color:
                     semantic.warningContainer.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 border: Border.all(
                   color: semantic.warning.withValues(alpha: 0.5),
                 ),
@@ -339,7 +339,7 @@ class PendingSyncBanner extends ConsumerWidget {
       ),
       decoration: BoxDecoration(
         color: semantic.warningContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(
           color: semantic.warning.withValues(alpha: 0.4),
         ),
@@ -393,7 +393,7 @@ class OfflineCacheNote extends ConsumerWidget {
       ),
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Row(
@@ -460,7 +460,7 @@ class NotSentTag extends StatelessWidget {
       decoration: BoxDecoration(
         color:
             context.semantic.warningContainer.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Text(
         'Not sent yet',

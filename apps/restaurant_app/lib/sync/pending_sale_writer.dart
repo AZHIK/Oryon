@@ -54,6 +54,15 @@ class PendingSaleWriter {
           customerId: Value(order.customerId),
           occurredAt: order.placedAt,
           localOrderId: Value(order.id),
+          amountTendered: Value(
+            order.amountTendered == null
+                ? null
+                : Decimal.parse(order.amountTendered!.toStringAsFixed(2)),
+          ),
+          paymentType: Value(order.paymentType.name),
+          serverName: Value(order.serverName),
+          tableLabel: Value(order.tableLabel),
+          orderType: Value(order.orderType.name),
           createdAt: DateTime.now(),
         ),
       );

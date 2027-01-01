@@ -12,6 +12,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import 'stock_dialog_shared.dart';
+import '../../widgets/toast.dart';
 
 /// One guided cook: recipe → plan → weigh & start → cook → record →
 /// review & publish, in a single dialog that never drops the cook.
@@ -173,11 +174,9 @@ class _CookWizardState extends ConsumerState<_CookWizard> {
         message.toLowerCase().contains('connection') ||
         message.toLowerCase().contains('timeout') ||
         message.toLowerCase().contains('network');
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(offline ? AppStrings.noInternetCook : 'Could not save: $message'),
-        action: SnackBarAction(label: AppStrings.tryAgain, onPressed: () {}),
-      ),
+    Toast.show(
+      offline ? ToastType.warning : ToastType.danger,
+      offline ? AppStrings.noInternetCook : 'Could not save: $message',
     );
   }
 
@@ -517,7 +516,7 @@ class _WizardHeader extends StatelessWidget {
                 width: 24,
                 height: 4,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Radii.pill),
+                  borderRadius: BorderRadius.circular(Radii.base),
                   color: i <= step
                       ? context.colors.primary
                       : context.semantic.hairline,

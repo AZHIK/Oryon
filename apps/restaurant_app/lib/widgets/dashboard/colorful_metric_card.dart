@@ -159,7 +159,7 @@ class ColorfulMetricCard extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      borderRadius: Radii.card,
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: card),
     );
@@ -209,7 +209,7 @@ class _MobileCard extends StatelessWidget {
               )
             : null,
         color: deepGradient ? null : colors.surfaceContainerLowest,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        borderRadius: Radii.card,
         border: Border.all(
           color: deepGradient
               ? family.accent.withValues(alpha: 0.3)
@@ -230,7 +230,7 @@ class _MobileCard extends StatelessWidget {
                   color: deepGradient
                       ? family.onTint.withValues(alpha: 0.2)
                       : family.tint,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(Radii.base),
                 ),
                 child: Icon(
                   icon,
@@ -334,14 +334,14 @@ class _DesktopCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         gradient: bg,
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        borderRadius: Radii.card,
         border: Border.all(
           color: family.accent.withValues(alpha: bright ? 0.16 : 0.32),
         ),
         boxShadow: DashboardStyle.shadow(Theme.of(context).brightness),
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        borderRadius: Radii.card,
         child: Stack(
           children: [
             // Soft decorative wash top-right — pure decoration, kept
@@ -372,7 +372,7 @@ class _DesktopCard extends StatelessWidget {
                         color: colors.surfaceContainerLowest.withValues(
                           alpha: bright ? 0.9 : 0.55,
                         ),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Radii.base),
                         border: Border.all(
                           color: family.accent.withValues(alpha: 0.18),
                         ),
@@ -476,7 +476,7 @@ class _HeroBody extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: family.tint,
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          borderRadius: Radii.card,
           border: Border.all(color: family.accent.withValues(alpha: 0.15)),
         ),
         child: Column(
@@ -491,7 +491,7 @@ class _HeroBody extends StatelessWidget {
                   width: 44,
                   decoration: BoxDecoration(
                     color: colors.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(Radii.base),
                   ),
                   child: Icon(icon, size: 23, color: family.accent),
                 ),
@@ -599,7 +599,7 @@ class _HeroBody extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [start, end],
         ),
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        borderRadius: Radii.card,
         boxShadow: DashboardStyle.shadow(Theme.of(context).brightness),
       ),
       child: Stack(
@@ -635,7 +635,7 @@ class _HeroBody extends StatelessWidget {
                 width: 44,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(Radii.base),
                 ),
                 child: Icon(icon, size: 23, color: Colors.white),
               ),

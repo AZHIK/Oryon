@@ -16,6 +16,7 @@ import '../../widgets/receipt/coupon_dialog.dart';
 import '../../widgets/receipt/receipt_dialog.dart';
 import '../../widgets/sales/fulfillment_status_badge.dart';
 import '../../widgets/sales/order_status_badge.dart';
+import '../../widgets/toast.dart';
 
 /// A single sale, receipt-style.
 ///
@@ -528,9 +529,7 @@ class _Actions extends ConsumerWidget {
         PopupMenuButton<FulfillmentStatus>(
           onSelected: (value) {
             ref.read(ordersProvider.notifier).setFulfillmentStatus(order.id, value);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(AppStrings.statusChanged(value.label))),
-            );
+            Toast.success(AppStrings.statusChanged(value.label));
           },
           itemBuilder: (context) => FulfillmentStatus.values
               .map(
@@ -563,9 +562,7 @@ class _Actions extends ConsumerWidget {
     if (reason == null || !context.mounted) return;
     await ref.read(ordersProvider.notifier).refund(order.id, reason: reason);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppStrings.orderRefunded2(order.id))),
-    );
+    Toast.success(AppStrings.orderRefunded2(order.id));
   }
 }
 

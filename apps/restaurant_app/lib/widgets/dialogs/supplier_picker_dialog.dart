@@ -43,7 +43,7 @@ Future<Supplier?> showSupplierPicker({
       useRootNavigator: true,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.base)),
       ),
       builder: (sheetContext) => DraggableScrollableSheet(
         expand: false,
@@ -62,7 +62,7 @@ Future<Supplier?> showSupplierPicker({
       insetPadding:
           const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.lg),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440, maxHeight: 560),
@@ -91,7 +91,7 @@ class _SheetBody extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(
               color: context.colors.outlineVariant,
-              borderRadius: BorderRadius.circular(Radii.pill),
+              borderRadius: BorderRadius.circular(Radii.base),
             ),
           ),
           Flexible(child: content),

@@ -23,6 +23,8 @@ import '../../widgets/sales/fulfillment_status_badge.dart';
 import '../../widgets/sales/order_status_badge.dart';
 import 'sales_date_range_selector.dart';
 import 'sales_filter_panel.dart';
+import '../../theme/breakpoints.dart';
+import '../../widgets/toast.dart';
 
 /// The order ledger, built on the same shared data-page layer as Inventory.
 ///
@@ -192,11 +194,7 @@ class SalesScreen extends ConsumerWidget {
     if (reason == null || !context.mounted) return;
     await ref.read(ordersProvider.notifier).refund(order.id, reason: reason);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(
-      SnackBar(content: Text(AppStrings.orderRefunded(order.id))),
-    );
+    Toast.success(AppStrings.orderRefunded(order.id));
   }
 
   /// Records on the exported file which view produced it — a takings report
@@ -324,7 +322,7 @@ class _OrderCell extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: context.colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(Radii.base),
                 ),
                 child: Text(
                   AppStrings.recentBadge,

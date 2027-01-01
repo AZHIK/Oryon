@@ -68,7 +68,7 @@ class RankedListTile extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.base),
         child: row,
       ),
     );
@@ -90,7 +90,7 @@ class RankedListTile extends StatelessWidget {
             gradient: LinearGradient(
               colors: [family.tint, family.tint],
             ),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(Radii.base),
             border: Border.all(
               color: family.accent.withValues(alpha: 0.22),
             ),
@@ -110,7 +110,7 @@ class RankedListTile extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Radii.base),
             ),
             child: Text(leadingEmoji!, style: const TextStyle(fontSize: 18)),
           ),
@@ -168,7 +168,7 @@ class RankedListTile extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 42),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.pill),
+            borderRadius: BorderRadius.circular(Radii.base),
             child: LinearProgressIndicator(
               value: progress!.clamp(0.0, 1.0),
               minHeight: 4,

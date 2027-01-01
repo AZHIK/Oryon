@@ -17,6 +17,7 @@ import 'cook_wizard_dialog.dart';
 import 'recipe_form_dialog.dart';
 import 'stock_dialog_shared.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// The kitchen's Production Module, arranged as one left-to-right flow:
 ///
@@ -146,7 +147,7 @@ class _StepsHeader extends StatelessWidget {
                 width: 24,
                 height: 4,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Radii.pill),
+                  borderRadius: BorderRadius.circular(Radii.base),
                   color: i <= step
                       ? context.colors.primary
                       : context.semantic.hairline,
@@ -412,7 +413,7 @@ class _RecipeCard extends ConsumerWidget {
                       ),
                       decoration: BoxDecoration(
                         color: context.colors.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(Radii.pill),
+                        borderRadius: BorderRadius.circular(Radii.base),
                       ),
                       child: Text(
                         AppStrings.recipeCategoryName(recipe.category!),
@@ -571,7 +572,7 @@ class _RunCard extends ConsumerWidget {
                   ),
                   decoration: BoxDecoration(
                     color: tone.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(Radii.pill),
+                    borderRadius: BorderRadius.circular(Radii.base),
                   ),
                   child: Text(
                     badge,
@@ -664,7 +665,6 @@ class _RunCard extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -689,19 +689,15 @@ class _RunCard extends ConsumerWidget {
     try {
       await ref.read(productionRunsProvider.notifier).deleteRun(run.id);
       if (!context.mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.runDeletedLine(run.recipeName))),
-      );
+      Toast.success(AppStrings.runDeletedLine(run.recipeName));
     } catch (e) {
       if (!context.mounted) return;
       final message = e is InventoryApiException ? e.message : e.toString();
-      messenger.showSnackBar(
-          SnackBar(content: Text(AppStrings.runFailed(message))));
+      Toast.danger(AppStrings.runFailed(message));
     }
   }
 
   Future<void> _confirmStop(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -723,24 +719,11 @@ class _RunCard extends ConsumerWidget {
     try {
       await ref.read(productionRunsProvider.notifier).cancelRun(runId: run.id);
       if (!context.mounted) return;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.stoppedOk),
-          action: SnackBarAction(
-            label: AppStrings.tryAgain,
-            onPressed: () {},
-          ),
-        ),
-      );
+      Toast.success(AppStrings.stoppedOk);
     } catch (e) {
       if (!context.mounted) return;
       final message = e is InventoryApiException ? e.message : e.toString();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('Could not stop: $message'),
-          action: SnackBarAction(label: AppStrings.tryAgain, onPressed: () {}),
-        ),
-      );
+      Toast.danger('Could not stop: $message');
     }
   }
 }
@@ -826,7 +809,6 @@ class _StartRunDialogState extends ConsumerState<_StartRunDialog> {
   }
 
   Future<void> _submit() async {
-    final messenger = ScaffoldMessenger.of(context);
     if (!_valid) return;
     final leadingId = widget.run.components.first.rawMaterialItemId;
     final leadingQty = _of(leadingId);
@@ -880,11 +862,9 @@ class _StartRunDialogState extends ConsumerState<_StartRunDialog> {
       if (!mounted) return;
       setState(() => _submitting = false);
       final message = e is InventoryApiException ? e.message : e.toString();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('Could not start: $message'),
-          action: SnackBarAction(label: AppStrings.tryAgain, onPressed: _submit),
-        ),
+      Toast.danger(
+        'Could not start: $message',
+        action: ToastAction(label: AppStrings.tryAgain, onPressed: () { if (mounted) _submit(); }),
       );
     }
   }
@@ -988,7 +968,6 @@ class _CompleteRunDialogState extends ConsumerState<_CompleteRunDialog> {
   }
 
   Future<void> _submit() async {
-    final messenger = ScaffoldMessenger.of(context);
     final actual = _usePlan
         ? double.parse(widget.run.targetOutputQuantity.toString())
         : parseQuantity(_actual.text);
@@ -1002,22 +981,14 @@ class _CompleteRunDialogState extends ConsumerState<_CompleteRunDialog> {
           );
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.savedVerify(
-              Fmt.quantity(actual),
-              widget.run.recipeName,
-            ),
-          ),
-        ),
+      Toast.success(
+        AppStrings.savedVerify(Fmt.quantity(actual), widget.run.recipeName),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
       final message = e is InventoryApiException ? e.message : e.toString();
-      messenger.showSnackBar(
-          SnackBar(content: Text(AppStrings.runFailed(message))));
+      Toast.danger(AppStrings.runFailed(message));
     }
   }
 
@@ -1186,7 +1157,6 @@ class _OutputCardState extends ConsumerState<_OutputCard> {
   bool _publishing = false;
 
   Future<void> _publish() async {
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _publishing = true);
     try {
       final event = await ref
@@ -1194,13 +1164,8 @@ class _OutputCardState extends ConsumerState<_OutputCard> {
           .publishRun(runId: widget.run.id);
       if (!mounted) return;
       setState(() => _publishing = false);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            '${Fmt.quantity(double.parse(event.actualOutputQuantity.toString()))} × ${event.sellableItemName} is now selling.',
-          ),
-          action: SnackBarAction(label: AppStrings.tryAgain, onPressed: () {}),
-        ),
+      Toast.success(
+        '${Fmt.quantity(double.parse(event.actualOutputQuantity.toString()))} × ${event.sellableItemName} is now selling.',
       );
     } catch (e) {
       if (!mounted) return;
@@ -1210,13 +1175,10 @@ class _OutputCardState extends ConsumerState<_OutputCard> {
           message.toLowerCase().contains('connection') ||
           message.toLowerCase().contains('timeout') ||
           message.toLowerCase().contains('network');
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(offline
-              ? AppStrings.noInternetCook
-              : 'Could not sell: $message'),
-          action: SnackBarAction(label: AppStrings.tryAgain, onPressed: _publish),
-        ),
+      Toast.show(
+        offline ? ToastType.warning : ToastType.danger,
+        offline ? AppStrings.noInternetCook : 'Could not sell: $message',
+        action: ToastAction(label: AppStrings.tryAgain, onPressed: () { if (mounted) _publish(); }),
       );
     }
   }
@@ -1261,7 +1223,7 @@ class _OutputCardState extends ConsumerState<_OutputCard> {
                               ? context.semantic.success
                               : context.semantic.warning)
                           .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(Radii.pill),
+                      borderRadius: BorderRadius.circular(Radii.base),
                     ),
                     child: Text(
                       run.published ? 'Selling' : 'Wait to sell',
@@ -1416,7 +1378,6 @@ class _PastTabState extends ConsumerState<_PastTab> {
   }
 
   Future<void> _undo(ProductionEventDto event) async {
-    final messenger = ScaffoldMessenger.of(context);
     final go = await showAppDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
@@ -1442,12 +1403,12 @@ class _PastTabState extends ConsumerState<_PastTab> {
           .voidProduction(eventId: event.id);
       if (!mounted) return;
       setState(() => _undoing = false);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.undoneOk)));
+      Toast.success(AppStrings.undoneOk);
     } catch (e) {
       if (!mounted) return;
       setState(() => _undoing = false);
       final message = e is InventoryApiException ? e.message : e.toString();
-      messenger.showSnackBar(SnackBar(content: Text('Could not undo: $message')));
+      Toast.danger('Could not undo: $message');
     }
   }
 
@@ -1510,7 +1471,7 @@ class _PastTabState extends ConsumerState<_PastTab> {
                                 color: context.colors.onSurfaceVariant
                                     .withValues(alpha: 0.12),
                                 borderRadius:
-                                    BorderRadius.circular(Radii.pill),
+                                    BorderRadius.circular(Radii.base),
                               ),
                               child: const Text('Undone'),
                             ),

@@ -24,6 +24,7 @@ import '../../widgets/staff/role_badge.dart';
 import 'invite_staff_dialog.dart';
 import 'staff_filter_panel.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// The team list — the third page built entirely from the shared data-page
 /// layer, and the proof that the shell generalises past Inventory and Sales.
@@ -75,7 +76,7 @@ class StaffScreen extends ConsumerWidget {
                     color: context.colors.surfaceContainerLowest,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(Radii.base),
                       side: BorderSide(color: context.semantic.hairline),
                     ),
                     child: IconButton(
@@ -241,15 +242,11 @@ class StaffScreen extends ConsumerWidget {
     }
 
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          failures == 0
-              ? AppStrings.memberRemoved(member.name)
-              : AppStrings.removeRolesFailed(member.name),
-        ),
-      ),
-    );
+    if (failures == 0) {
+      Toast.success(AppStrings.memberRemoved(member.name));
+    } else {
+      Toast.warning(AppStrings.removeRolesFailed(member.name));
+    }
   }
 
   /// Records on the exported file which view produced it.

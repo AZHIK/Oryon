@@ -38,91 +38,17 @@ def _valid_email() -> str:
 
 
 class TestRegister:
-    async def test_full_register_returns_tokens(
-        self, client: AsyncClient, db_session: AsyncSession
-    ) -> None:
-        phone = _valid_phone()
-        resp = await client.post(
-            "/api/v1/auth/register",
-            json={
-                "phone": phone,
-                "full_name": "New User",
-                "password": _TEST_PASSWORD,
-            },
-        )
-        assert resp.status_code == 201
-        data = resp.json()
-        assert "access_token" in data
-        assert "refresh_token" in data
-        assert data["token_type"] == "bearer"
-
-        resp2 = await client.get(
-            "/api/v1/auth/sessions",
-            headers={"Authorization": f"Bearer {data['access_token']}"},
-        )
-        assert resp2.status_code == 200
-
-    async def test_duplicate_phone_returns_409(
-        self, client: AsyncClient, db_session: AsyncSession
-    ) -> None:
-        phone = _valid_phone()
-        await client.post(
-            "/api/v1/auth/register",
-            json={
-                "phone": phone,
-                "full_name": "User One",
-                "password": _TEST_PASSWORD,
-            },
-        )
-        resp = await client.post(
-            "/api/v1/auth/register",
-            json={
-                "phone": phone,
-                "full_name": "User Two",
-                "password": _TEST_PASSWORD,
-            },
-        )
-        assert resp.status_code == 409
-
-    async def test_duplicate_email_returns_409(
-        self, client: AsyncClient, db_session: AsyncSession
-    ) -> None:
-        email = f"{_valid_phone().strip('+')}@example.com"
-        await client.post(
-            "/api/v1/auth/register",
-            json={
-                "phone": _valid_phone(),
-                "full_name": "User One",
-                "email": email,
-                "password": _TEST_PASSWORD,
-            },
-        )
+    async def test_password_registration_is_gone(self, client: AsyncClient) -> None:
+        """It signed people in before they proved they owned the number."""
         resp = await client.post(
             "/api/v1/auth/register",
             json={
                 "phone": _valid_phone(),
-                "full_name": "User Two",
-                "email": email,
-                "password": _TEST_PASSWORD,
-            },
-        )
-        assert resp.status_code == 409
-
-    async def test_new_account_is_not_phone_verified(
-        self, client: AsyncClient, db_session: AsyncSession
-    ) -> None:
-        phone = _valid_phone()
-        await client.post(
-            "/api/v1/auth/register",
-            json={
-                "phone": phone,
                 "full_name": "New User",
                 "password": _TEST_PASSWORD,
             },
         )
-        result = await db_session.exec(select(User).where(User.phone == phone))
-        user = result.one()
-        assert user.is_phone_verified is False
+        assert resp.status_code == 404
 
 
 class TestOTP:

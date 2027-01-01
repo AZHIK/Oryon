@@ -165,7 +165,7 @@ class ReportsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(Insets.sm),
                   decoration: BoxDecoration(
                     color: context.colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(Radii.base),
                   ),
                   child: Icon(
                     report.icon,
@@ -1082,7 +1082,7 @@ class ProfitLossSection extends ConsumerWidget {
                                 ? context.semantic.danger
                                 : context.semantic.success)
                             .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(Radii.base),
                     border: Border.all(
                       color:
                           (isNetLoss

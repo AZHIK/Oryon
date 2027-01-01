@@ -301,7 +301,7 @@ class _ProductionTile extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: context.semantic.warning.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(Radii.pill),
+                        borderRadius: BorderRadius.circular(Radii.base),
                       ),
                       child: Text(
                         AppStrings.adjustedBadge,

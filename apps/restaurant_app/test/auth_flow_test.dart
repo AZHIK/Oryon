@@ -25,6 +25,7 @@ import 'package:restaurant_pos/screens/auth/pin_unlock_screen.dart';
 import 'package:restaurant_pos/screens/auth/set_pin_screen.dart';
 import 'package:restaurant_pos/utils/phone_validation.dart';
 import 'package:restaurant_pos/utils/pin_hasher.dart';
+import 'package:restaurant_pos/widgets/auth/pin_keypad.dart';
 
 import 'test_helpers/fake_identity_backend.dart';
 
@@ -164,6 +165,15 @@ String _locationOf(ProviderContainer container) => container
     .currentConfiguration
     .uri
     .path;
+
+/// Types into whichever field has focus, as a physical keyboard would, then
+/// waits out the short pause the PIN screens take before moving on.
+Future<void> type(WidgetTester tester, String text) async {
+  tester.testTextInput.enterText(text);
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   group('Session routing', () {
@@ -704,6 +714,26 @@ void main() {
       // Onboarding has not run on this fresh account, so that is what follows.
       expect(_locationOf(container), AppRoute.onboardingPath);
     });
+
+    testWidgets(
+      'on a computer both passes are typed',
+      (tester) async {
+        final container = await pumpSession(
+          tester,
+          size: const Size(1440, 900),
+          session: const SessionState(isLoggedIn: true, bootstrapped: true),
+          route: AppRoute.setPinPath,
+          authAccessToken: fakeScopedToken(),
+        );
+
+        await type(tester, '135790');
+        expect(find.text('Confirm your PIN'), findsOneWidget);
+
+        await type(tester, '135790');
+        expect(container.read(sessionProvider).pin, '135790');
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
   });
 
   group('PIN unlock', () {
@@ -783,6 +813,38 @@ void main() {
       expect(find.byKey(PinUnlockKeys.lockout), findsNothing);
       expect(find.byKey(PinUnlockKeys.dots), findsOneWidget);
     });
+
+    testWidgets(
+      'on a computer the PIN is typed, and a wrong one can be retyped',
+      (tester) async {
+        final container = await pumpSession(
+          tester,
+          size: const Size(1440, 900),
+          session: lockedSession(),
+          route: AppRoute.unlockPath,
+          localProfiles: const [
+            LocalProfile(id: 'stf-01', name: 'Ava Mensah', pin: '246813'),
+          ],
+        );
+
+        expect(find.byType(PinKeypad), findsNothing);
+        EditableText field() =>
+            tester.widget<EditableText>(find.byType(EditableText));
+        // Ready to type without clicking first, and never shown in clear.
+        expect(field().focusNode.hasFocus, isTrue);
+        expect(field().obscureText, isTrue);
+
+        await type(tester, '000000');
+        expect(find.byKey(PinUnlockKeys.error), findsOneWidget);
+        expect(field().controller.text, isEmpty);
+        expect(field().focusNode.hasFocus, isTrue);
+
+        await type(tester, '246813');
+        expect(container.read(sessionProvider).isUnlocked, isTrue);
+        expect(_locationOf(container), AppRoute.dashboardPath);
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
 
     testWidgets('a locked-out entry cannot be submitted', (tester) async {
       final container = await pumpSession(

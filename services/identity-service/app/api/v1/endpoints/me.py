@@ -87,7 +87,7 @@ async def get_onboarding_status(
     business-level role.
 
     Also carries ``full_name``/``email`` so a phone-first (OTP-only) signup
-    — which never goes through /auth/register — can tell whether the caller
+    — which never asks for a name — can tell whether the caller
     still needs to fill in their name via PATCH /users/me.
     """
     from app.models.business import Business, UserStoreRole

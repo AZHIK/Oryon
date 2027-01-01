@@ -9,6 +9,7 @@ import 'package:restaurant_pos/theme/app_theme.dart';
 import 'production_module_screen_test.dart' show FakeRunsNotifier;
 import 'production_preview_test.dart' show pilauRecipe;
 import 'test_helpers/test_container.dart';
+import 'package:restaurant_pos/widgets/toast.dart';
 
 /// Pumps just the dialog (not the whole app) with an in-memory container.
 ///
@@ -32,6 +33,7 @@ Future<ProviderContainer> pumpDialog(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
+        builder: (_, child) => ToastHost(child: child!),
         theme: AppTheme.light(),
         home: Scaffold(
           body: Builder(

@@ -17,6 +17,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../../widgets/detail_page/detail_page_scaffold.dart';
 import '../../auth/auth_dtos.dart';
+import '../../auth/identity_service_api.dart';
 import '../../widgets/saved_tick.dart';
 import '../../widgets/settings/identifier_status.dart';
 import '../../widgets/image_upload_field.dart';
@@ -24,6 +25,7 @@ import '../../widgets/labeled_form_field.dart';
 import '../../widgets/staff/role_badge.dart';
 import 'store_settings_screen.dart' show SettingSwitchTile;
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 abstract final class AccountSettingsKeys {
   static const fullName = Key('account.fullName');
@@ -91,28 +93,30 @@ class _AccountSettingsScreenState
     _debounce?.cancel();
     _debounce = Timer(AppDurations.accountSaveDebounce, () {
       if (!mounted) return;
-      _commitProfile();
-      _confirm(field);
+      _commitProfile(field);
     });
   }
 
-  Future<void> _commitProfile() async {
+  Future<void> _commitProfile(String field) async {
     final member = ref.read(sessionStaffProvider);
-    if (member == null) return;
-    final name = _name.text.trim().isEmpty ? member.name : _name.text.trim();
-    final email = _email.text.trim();
+    final name = _name.text.trim();
+    // An empty name is someone mid-edit, not a request to clear it.
+    if (member == null || name.isEmpty) return;
 
     try {
-      // Backend has no endpoint to change your own phone number — only
-      // name/email are real (PATCH /users/me). The phone field above stays
-      // editable in the UI but this commit doesn't send it anywhere.
-      await ref.read(authProvider.notifier).completeProfile(
-        fullName: name,
-        email: email.isEmpty ? null : email,
-      );
+      // Name only: email and phone are saved by [IdentifierStatus].
+      await ref.read(authProvider.notifier).completeProfile(fullName: name);
+    } catch (e) {
+      Toast.danger(AppStrings.saveFailed(e is AuthException ? e.message : e));
+      return;
+    }
+
+    if (!mounted) return;
+    _confirm(field);
+    try {
       await ref.read(staffMembersProvider.notifier).refresh();
     } catch (_) {
-      // Best-effort: the debounced save has no error-surfacing slot today.
+      // The name is saved; the staff list catches up on its next load.
     }
   }
 
@@ -318,7 +322,7 @@ class _AvatarPicker extends StatelessWidget {
         fallback,
         Material(
           color: context.colors.primary,
-          shape: const CircleBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: Radii.card),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {

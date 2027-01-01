@@ -30,6 +30,7 @@ import '../../widgets/auth/step_bar.dart';
 import '../../widgets/field_pair.dart';
 import '../../widgets/image_upload_field.dart';
 import '../../widgets/labeled_form_field.dart';
+import '../../widgets/toast.dart';
 
 abstract final class OnboardingKeys {
   static const businessName = Key('onboarding.businessName');
@@ -338,7 +339,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       final message = e is AuthException && e.statusCode == 409
           ? AppStrings.obDuplicateBusiness
           : AppStrings.obSetupFailed;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      Toast.danger(message);
       return false;
     }
   }
@@ -365,13 +366,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (!mounted) return;
 
     if (failed.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.obPartialInvite(failed.join(', ')),
-          ),
-        ),
-      );
+      Toast.warning(AppStrings.obPartialInvite(failed.join(', ')));
     }
     // Straight to the Dashboard, where the name and logo just entered are
     // already in the nav rail and the greeting — the payoff for having filled
@@ -611,10 +606,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             decoration: InputDecoration(
               hintText: AppStrings.addressExample,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 borderSide: BorderSide(color: context.semantic.hairline),
               ),
             ),

@@ -121,7 +121,7 @@ class AuthScaffold extends StatelessWidget {
             padding: EdgeInsets.all(Insets.xxl - 4),
             decoration: BoxDecoration(
               color: context.colors.surfaceContainerLowest,
-              borderRadius: Radii.panel,
+              borderRadius: Radii.card,
               border: Border.all(color: context.semantic.hairline),
               boxShadow: [
                 BoxShadow(

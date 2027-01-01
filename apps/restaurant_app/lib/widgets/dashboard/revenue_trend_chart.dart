@@ -9,6 +9,7 @@ import '../../constants/app_strings.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/dashboard_colors.dart';
 import '../../utils/formatters.dart';
+import '../../theme/breakpoints.dart';
 
 /// A curved revenue line with a gradient area beneath it.
 ///
@@ -138,7 +139,7 @@ class RevenueTrendChart extends StatelessWidget {
               lineTouchData: LineTouchData(
                 touchTooltipData: LineTouchTooltipData(
                   getTooltipColor: (_) => context.colors.inverseSurface,
-                  tooltipBorderRadius: BorderRadius.circular(8),
+                  tooltipBorderRadius: BorderRadius.circular(Radii.base),
                   getTooltipItems: (spots) => [
                     for (final spot in spots)
                       LineTooltipItem(

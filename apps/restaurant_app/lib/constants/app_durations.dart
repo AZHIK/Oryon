@@ -105,9 +105,14 @@ abstract final class AppDurations {
   // Feedback
   // -------------------------------------------------------------------------
 
-  static const aiSnackbar = Duration(seconds: 5);
-  static const exportSnackbarOk = Duration(seconds: 10);
-  static const exportSnackbarError = Duration(seconds: 6);
+  static const toastSuccess = Duration(seconds: 3);
+  static const toastInfo = Duration(seconds: 4);
+  static const toastWarning = Duration(seconds: 6);
+  static const toastDanger = Duration(seconds: 7);
+
+  /// Long enough to read a file path off, or to reach the button.
+  static const toastWithAction = Duration(seconds: 8);
+  static const toastMotion = Duration(milliseconds: 260);
 
   // -------------------------------------------------------------------------
   // Report / history windows

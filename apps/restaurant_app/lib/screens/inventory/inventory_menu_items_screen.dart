@@ -30,6 +30,7 @@ import '../../widgets/item_photo.dart';
 import 'menu_item_filter_panel.dart';
 import 'recipe_form_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Sellable items — everything a customer can order at the till.
 ///
@@ -238,17 +239,12 @@ class InventoryMenuItemsScreen extends ConsumerWidget {
     );
 
     if (confirmed != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(inventoryItemsProvider.notifier).delete(item.id);
       ref.read(stockMovementsProvider.notifier).clearForItem(item.id);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.itemDeleted(item.name))),
-      );
+      Toast.success(AppStrings.itemDeleted(item.name));
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.deleteFailed(e))),
-      );
+      Toast.danger(AppStrings.deleteFailed(e));
     }
   }
 
@@ -446,7 +442,7 @@ class _ItemCell extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: colors.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(Radii.sm),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
           alignment: Alignment.center,
           child: ItemPhoto(

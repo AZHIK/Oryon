@@ -64,7 +64,6 @@ from app.models.business import (
 )
 from app.models.user import User, UserCategory, UserStatus
 from app.schemas.auth import (
-    BusinessUserRegisterRequest,
     LogoutRequest,
     PasswordLoginRequest,
     PasswordResetConfirm,
@@ -456,62 +455,6 @@ async def _consume_login_code(
     )
 
 
-@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-async def register(
-    body: BusinessUserRegisterRequest,
-    request: Request,
-    db: AsyncSession = Depends(get_async_session),
-) -> TokenResponse:
-    result = await db.exec(select(User).where(User.phone == body.phone))
-    if result.one_or_none():
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Phone number already registered",
-        )
-
-    if body.email:
-        email_result = await db.exec(select(User).where(User.email == body.email))
-        if email_result.one_or_none():
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Email already registered",
-            )
-
-    password_hash = hash_password(body.password) if body.password else None
-
-    # NOTE: This endpoint defaults to business_staff. If driver/consumer
-    # registration flows diverge in the future (e.g., different validation,
-    # different onboarding steps), they should either get their own endpoint
-    # or this endpoint should accept an explicit user_category field.
-    user = User(
-        phone=body.phone,
-        full_name=body.full_name,
-        email=body.email,
-        user_category=UserCategory.BUSINESS_STAFF,
-        status=UserStatus.ACTIVE,
-        password_hash=password_hash,
-        # No OTP has been checked at this point regardless of whether a
-        # password was supplied — phone verification only happens for real
-        # via /auth/otp/verify, so this must never start out True.
-        is_phone_verified=False,
-    )
-    db.add(user)
-    await db.flush()
-    await db.refresh(user)
-    await db.commit()
-
-    await publish_event(
-        "user.registered",
-        {
-            "user_id": str(user.id),
-            "phone": user.phone,
-            "user_category": str(user.user_category),
-        },
-    )
-
-    return await _issue_tokens(db, user, request)
-
-
 @router.post(
     "/otp/request",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -544,8 +487,7 @@ async def request_otp(
 
     # Choice: auto-provision a minimal user record on OTP request so that
     # a phone-first onboarding flow works without a separate registration
-    # step. This is consistent with having BusinessUserRegisterRequest as
-    # a separate endpoint for users who want to set a password at signup.
+    # step. This is the only way a phone account signs itself up.
     if user is None:
         user = User(
             phone=body.phone,

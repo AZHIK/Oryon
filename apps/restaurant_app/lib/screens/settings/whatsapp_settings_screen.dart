@@ -22,6 +22,7 @@ import '../../theme/breakpoints.dart';
 import '../../widgets/data_page/status_badge.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/permission_gated_widget.dart';
+import '../../widgets/toast.dart';
 
 class WhatsAppSettingsScreen extends ConsumerStatefulWidget {
   const WhatsAppSettingsScreen({super.key});
@@ -125,9 +126,7 @@ class _WhatsAppSettingsScreenState
   Future<void> _copy(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.waCopied)));
+      Toast.success(AppStrings.waCopied);
     }
   }
 
@@ -318,7 +317,7 @@ class _StatusCard extends StatelessWidget {
               width: 44,
               decoration: BoxDecoration(
                 color: context.colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(Radii.base),
               ),
               child: Icon(
                 Icons.chat_outlined,
@@ -578,7 +577,7 @@ class _CopyRow extends StatelessWidget {
       padding: const EdgeInsets.all(Insets.md),
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Row(
         children: [

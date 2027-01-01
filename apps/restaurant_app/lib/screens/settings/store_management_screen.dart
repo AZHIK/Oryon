@@ -19,6 +19,7 @@ import '../../widgets/data_page/status_badge.dart';
 import '../../widgets/data_page/summary_metric_card.dart';
 import 'location_form_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Every site the business trades from.
 ///
@@ -151,15 +152,11 @@ class StoreManagementScreen extends ConsumerWidget {
             .read(storeLocationsProvider.notifier)
             .toggleActive(location.id);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              done
-                  ? AppStrings.locationToggled(location.name, wasActive)
-                  : AppStrings.oneActiveRequired,
-            ),
-          ),
-        );
+        if (done) {
+          Toast.success(AppStrings.locationToggled(location.name, wasActive));
+        } else {
+          Toast.warning(AppStrings.oneActiveRequired);
+        }
       },
     ),
     DataRowAction(
@@ -203,15 +200,11 @@ class StoreManagementScreen extends ConsumerWidget {
     if (confirmed != true || !context.mounted) return;
 
     final done = ref.read(storeLocationsProvider.notifier).delete(location.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          done
-              ? AppStrings.locationDeleted(location.name)
-              : AppStrings.lastActiveNoDelete,
-        ),
-      ),
-    );
+    if (done) {
+      Toast.success(AppStrings.locationDeleted(location.name));
+    } else {
+      Toast.warning(AppStrings.lastActiveNoDelete);
+    }
   }
 }
 

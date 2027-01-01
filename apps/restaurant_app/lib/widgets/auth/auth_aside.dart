@@ -63,7 +63,7 @@ class AuthAside extends ConsumerWidget {
     final onBrand = isDark ? colors.onPrimaryContainer : colors.onPrimary;
 
     return ClipRRect(
-      borderRadius: Radii.panel,
+      borderRadius: Radii.card,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -205,7 +205,7 @@ class _AsideBrand extends ConsumerWidget {
           width: size,
           decoration: BoxDecoration(
             color: onBrand.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(size * 0.35),
+            borderRadius: BorderRadius.circular(Radii.base),
           ),
           clipBehavior: Clip.antiAlias,
           alignment: Alignment.center,

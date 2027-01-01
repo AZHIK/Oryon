@@ -28,6 +28,10 @@ abstract final class AppStrings {
   );
   static String get sessionExpiredOk => L10n.t('sessionExpiredOk', 'OK');
   static String get close => L10n.t('close', 'Close');
+  static String get toastSuccess => L10n.t('toastSuccess', 'Done');
+  static String get toastInfo => L10n.t('toastInfo', 'Good to know');
+  static String get toastWarning => L10n.t('toastWarning', 'Please check');
+  static String get toastDanger => L10n.t('toastDanger', 'Something went wrong');
   static String get clear => L10n.t('clear', 'Clear');
   static String get add => L10n.t('add', 'Add');
   static String get edit => L10n.t('edit', 'Edit');

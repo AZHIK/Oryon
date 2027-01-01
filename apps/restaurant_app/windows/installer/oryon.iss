@@ -65,6 +65,9 @@ SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
+; Makes Explorer redraw icons after install and uninstall. Without it, a
+; reinstalled app can keep a stale or blank icon.
+ChangesAssociations=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -120,6 +123,67 @@ end;
 const
   AppDataSubDir = 'Oryon Foods\Oryon';
 
+var
+  DataLeftBehind: Boolean;
+
+// True while any copy of the app is running.
+function AppIsRunning: Boolean;
+var
+  ExitCode: Integer;
+begin
+  Result := Exec(ExpandConstant('{cmd}'),
+    ExpandConstant('/C {sys}\tasklist.exe /FI "IMAGENAME eq {#AppExeName}" /NH | ') +
+      ExpandConstant('{sys}\find.exe /I "{#AppExeName}"'),
+    '', SW_HIDE, ewWaitUntilTerminated, ExitCode) and (ExitCode = 0);
+end;
+
+// Windows cannot delete files that are in use, so a running app would leave
+// its program files and database behind. Ask it to close, then force it.
+procedure CloseApp;
+var
+  ExitCode, Attempt: Integer;
+begin
+  if not AppIsRunning then
+    Exit;
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM {#AppExeName}', '',
+    SW_HIDE, ewWaitUntilTerminated, ExitCode);
+  for Attempt := 1 to 10 do
+  begin
+    Sleep(500);
+    if not AppIsRunning then
+      Exit;
+  end;
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#AppExeName}', '',
+    SW_HIDE, ewWaitUntilTerminated, ExitCode);
+  Sleep(1000);
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  if (not UninstallSilent) and AppIsRunning then
+    Result := MsgBox('{#AppName} is open and must be closed before it can be ' +
+      'uninstalled.' + #13#10#13#10 + 'Close it now and continue?',
+      mbConfirmation, MB_OKCANCEL) = IDOK;
+  if Result then
+    CloseApp;
+end;
+
+// Files can stay locked for a moment after the app exits, so keep trying.
+function DeleteDataDir(const DataDir: String): Boolean;
+var
+  Attempt: Integer;
+begin
+  for Attempt := 1 to 10 do
+  begin
+    DelTree(DataDir, True, True, True);
+    Result := not DirExists(DataDir);
+    if Result then
+      Exit;
+    Sleep(500);
+  end;
+end;
+
 procedure DeleteAppDataUnder(const ProfilesRoot: String);
 var
   FindRec: TFindRec;
@@ -136,7 +200,11 @@ begin
         if DirExists(DataDir) then
         begin
           Log('Deleting application data: ' + DataDir);
-          DelTree(DataDir, True, True, True);
+          if not DeleteDataDir(DataDir) then
+          begin
+            Log('Could not delete: ' + DataDir);
+            DataLeftBehind := True;
+          end;
           // Removes the company folder too, but only if it is now empty.
           RemoveDir(ExtractFileDir(DataDir));
         end;
@@ -152,6 +220,10 @@ var
   ProfilesRoot: String;
   SystemUsersRoot: String;
 begin
+  // The app may have been opened again while the confirmation was showing.
+  if CurUninstallStep = usUninstall then
+    CloseApp;
+
   if CurUninstallStep <> usPostUninstall then
     Exit;
 
@@ -164,4 +236,9 @@ begin
   SystemUsersRoot := ExpandConstant('{sd}\Users');
   if CompareText(ProfilesRoot, SystemUsersRoot) <> 0 then
     DeleteAppDataUnder(SystemUsersRoot);
+
+  if DataLeftBehind and (not UninstallSilent) then
+    MsgBox('Some {#AppName} data could not be deleted because it is in use. ' +
+      'Restart the computer, then delete this folder:' + #13#10#13#10 +
+      ExpandConstant('{userappdata}\') + AppDataSubDir, mbInformation, MB_OK);
 end;

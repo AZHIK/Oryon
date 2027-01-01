@@ -11,6 +11,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import 'stock_dialog_shared.dart';
+import '../../widgets/toast.dart';
 
 /// Opens the stock transfer dialog for [item].
 Future<void> showStockTransferDialog(
@@ -97,7 +98,6 @@ class _StockTransferDialogState extends ConsumerState<StockTransferDialog> {
   Future<void> _submit(StoreLocation destination) async {
     final note = _notes.text.trim();
     final amount = _amount ?? 0;
-    final messenger = ScaffoldMessenger.of(context);
 
     setState(() => _submitting = true);
     try {
@@ -114,24 +114,13 @@ class _StockTransferDialogState extends ConsumerState<StockTransferDialog> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.transferDone(
-              Fmt.quantity(amount),
-              widget.item.unit,
-              widget.item.name,
-              destination.name,
-            ),
-          ),
-        ),
+      Toast.success(
+        AppStrings.transferDone(Fmt.quantity(amount), widget.item.unit, widget.item.name, destination.name),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.transferFailed(e))),
-      );
+      Toast.danger(AppStrings.transferFailed(e));
     }
   }
 

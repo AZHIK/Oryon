@@ -13,6 +13,7 @@ import 'package:restaurant_pos/theme/app_theme.dart';
 
 import 'production_preview_test.dart' show pilauRecipe;
 import 'test_helpers/test_container.dart';
+import 'package:restaurant_pos/widgets/toast.dart';
 
 RunDto _run({
   required String id,
@@ -176,6 +177,7 @@ Future<void> pumpModule(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
+        builder: (_, child) => ToastHost(child: child!),
         theme: AppTheme.light(),
         home: const ProductionModuleScreen(),
       ),

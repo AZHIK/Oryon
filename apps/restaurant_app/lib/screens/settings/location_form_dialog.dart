@@ -21,6 +21,7 @@ import '../../widgets/field_pair.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import 'store_settings_screen.dart' show SettingSwitchTile;
+import '../../widgets/toast.dart';
 
 abstract final class LocationFormKeys {
   static const name = Key('locationForm.name');
@@ -166,32 +167,17 @@ class _LocationFormDialogState extends ConsumerState<LocationFormDialog> {
 
       if (mounted) {
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppStrings.locationSaved(locationName, _isEdit),
-            ),
-          ),
-        );
+        Toast.success(AppStrings.locationSaved(locationName, _isEdit));
       }
     } on DioException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              errorDetail(
-                e.response?.data,
-                fallback: AppStrings.locationSaveFallback,
-              ),
-            ),
-          ),
+        Toast.danger(
+          errorDetail(e.response?.data, fallback: AppStrings.locationSaveFallback),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppStrings.locationSaveFailed(e))),
-        );
+        Toast.danger(AppStrings.locationSaveFailed(e));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -283,14 +269,14 @@ class _LocationFormDialogState extends ConsumerState<LocationFormDialog> {
                 decoration: InputDecoration(
                   hintText: AppStrings.addressExample3,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(Radii.md),
+                    borderRadius: BorderRadius.circular(Radii.base),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(Radii.md),
+                    borderRadius: BorderRadius.circular(Radii.base),
                     borderSide: BorderSide(color: context.semantic.hairline),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(Radii.md),
+                    borderRadius: BorderRadius.circular(Radii.base),
                     borderSide: BorderSide(
                       color: context.colors.primary,
                       width: 1.5,
@@ -372,11 +358,7 @@ class _LocationFormDialogState extends ConsumerState<LocationFormDialog> {
               onChanged: (value) {
                 if (isCurrent) return;
                 if (!value && !_canDeactivate) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(AppStrings.oneActiveRequired),
-                    ),
-                  );
+                  Toast.warning(AppStrings.oneActiveRequired);
                   return;
                 }
                 setState(() => _isActive = value);

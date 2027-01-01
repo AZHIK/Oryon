@@ -18,6 +18,7 @@ import '../../widgets/detail_page/detail_page_scaffold.dart';
 import '../../widgets/field_pair.dart';
 import '../../widgets/image_upload_field.dart';
 import '../../widgets/labeled_form_field.dart';
+import '../../widgets/toast.dart';
 
 /// Widget keys for the profile form's controls.
 abstract final class BusinessProfileKeys {
@@ -115,9 +116,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
     final profile = ref.read(businessProfileProvider);
 
     if (profile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.noProfileLoaded)),
-      );
+      Toast.warning(AppStrings.noProfileLoaded);
       return;
     }
 
@@ -142,15 +141,11 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
 
       if (mounted) {
         setState(() => _dirty = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppStrings.businessProfileSaved)),
-        );
+        Toast.success(AppStrings.businessProfileSaved);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppStrings.profileSaveFailed(e))),
-        );
+        Toast.danger(AppStrings.profileSaveFailed(e));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -471,7 +466,7 @@ class _BrandPreviewStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(Radii.sm),
+      borderRadius: BorderRadius.circular(Radii.base),
       child: SizedBox(
         height: 26,
         child: Row(

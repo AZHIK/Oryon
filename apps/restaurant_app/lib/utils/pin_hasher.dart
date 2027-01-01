@@ -6,17 +6,17 @@
 library;
 
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:math';
+
 import 'package:crypto/crypto.dart';
 
 /// Generates a random salt and hashes a PIN.
 class PinHasher {
-  /// Generates a random salt (16 bytes, hex-encoded to 32 chars).
+  /// Generates a random salt (16 bytes, base64url without padding).
   static String generateSalt() {
-    final random = Uint8List.fromList(
-      List<int>.generate(16, (_) => DateTime.now().microsecond % 256),
-    );
-    return base64Url.encode(random).replaceAll('=', '');
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
   }
 
   /// Hashes a PIN with a salt using HMAC-SHA256.

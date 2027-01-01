@@ -170,7 +170,7 @@ class _QuickTile extends StatelessWidget {
       color: colors.surfaceContainerLowest,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(color: context.semantic.hairline),
       ),
       child: InkWell(
@@ -188,7 +188,7 @@ class _QuickTile extends StatelessWidget {
                 width: 40,
                 decoration: BoxDecoration(
                   color: action.family.tint,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(Radii.base),
                   border: Border.all(
                     color: action.family.accent.withValues(alpha: 0.2),
                   ),

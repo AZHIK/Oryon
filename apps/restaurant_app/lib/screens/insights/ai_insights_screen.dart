@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/ai_insight.dart';
 import '../../constants/app_strings.dart';
-import '../../constants/app_durations.dart';
 import '../../providers/ai_insights_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../../widgets/data_page/status_badge.dart';
 import '../../widgets/detail_page/detail_page_scaffold.dart';
 import '../../widgets/nav_shell_scope.dart';
+import '../../widgets/toast.dart';
 
 /// The assistant: observations derived from the business's own data, plus a
 /// place to ask for more.
@@ -196,7 +196,7 @@ class _EvidenceChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: colors.surfaceContainerHigh.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Column(
@@ -247,12 +247,7 @@ class _AskPanelState extends State<_AskPanel> {
 
     // No model is wired up yet. Saying so is better than a fake reply that
     // would be indistinguishable from a real one until someone relied on it.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppStrings.askNotConnected),
-        duration: AppDurations.aiSnackbar,
-      ),
-    );
+    Toast.info(AppStrings.askNotConnected);
     _controller.clear();
     setState(() {});
   }
@@ -276,14 +271,14 @@ class _AskPanelState extends State<_AskPanel> {
             decoration: InputDecoration(
               hintText: AppStrings.askExample,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 borderSide: BorderSide(color: context.semantic.hairline),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.md),
+                borderRadius: BorderRadius.circular(Radii.base),
                 borderSide: BorderSide(color: colors.primary, width: 1.5),
               ),
             ),
@@ -333,7 +328,7 @@ class _PromptChip extends StatelessWidget {
       color: colors.surfaceContainerHigh.withValues(alpha: 0.5),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(color: context.semantic.hairline),
       ),
       child: InkWell(

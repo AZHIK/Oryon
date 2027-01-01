@@ -55,7 +55,7 @@ class CustomerPickerField extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Row(

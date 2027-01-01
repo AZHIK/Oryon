@@ -65,6 +65,24 @@ class PendingSales extends Table {
   /// No enforced FK (different ID space from `PendingSales.id`).
   TextColumn get localOrderId => text().nullable()();
 
+  // ——— Receipt details: this device only, never part of the sync payload ———
+  // The backend has no place for these, so without them a receipt reprinted
+  // later would differ from the one printed at the till. Null on sales rung
+  // up before schema v16.
+
+  /// Cash handed over.
+  TextColumn get amountTendered =>
+      text().map(const DecimalConverter()).nullable()();
+
+  /// The exact `PaymentType.name`; [paymentMethod] merges QRIS and gift card.
+  TextColumn get paymentType => text().nullable()();
+
+  TextColumn get serverName => text().nullable()();
+  TextColumn get tableLabel => text().nullable()();
+
+  /// `OrderType.name`.
+  TextColumn get orderType => text().nullable()();
+
   /// Local sync state: `pending`, `syncing`, `failed`, `synced`.
   /// `syncing` is a row-claim marker used for cross-isolate concurrency safety.
   TextColumn get syncStatus =>

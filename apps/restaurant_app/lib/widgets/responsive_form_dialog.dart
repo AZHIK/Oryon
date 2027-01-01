@@ -171,7 +171,7 @@ class ResponsiveFormDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(Radii.lg),
+            top: Radius.circular(Radii.base),
           ),
         ),
         clipBehavior: Clip.antiAlias,

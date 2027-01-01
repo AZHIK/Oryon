@@ -20,6 +20,7 @@ import 'theme/app_theme.dart';
 import 'utils/formatters.dart';
 import 'widgets/deprovision_alert.dart';
 import 'widgets/session_expiry_alert.dart';
+import 'widgets/toast.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -106,8 +107,10 @@ class RestaurantPosApp extends ConsumerWidget {
         ],
         // Shows the session-expired / deprovision alerts above whatever the
         // router renders.
-        builder: (context, child) => SessionExpiryAlert(
-          child: DeprovisionAlert(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => ToastHost(
+          child: SessionExpiryAlert(
+            child: DeprovisionAlert(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
     );

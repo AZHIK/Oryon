@@ -24,7 +24,7 @@ class ThermalReceiptPreview extends StatelessWidget {
     fontFamily: 'monospace',
     fontSize: 12,
     height: 1.45,
-    color: Colors.black87,
+    color: Colors.black,
   );
 
   @override
@@ -33,7 +33,7 @@ class ThermalReceiptPreview extends StatelessWidget {
       width: paperWidth,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
         boxShadow: [
           BoxShadow(
@@ -88,6 +88,20 @@ class _Row extends StatelessWidget {
             ],
           ),
         );
+      case ThermalLineKind.text when line.right != null:
+        final style = ThermalReceiptPreview._face.copyWith(
+          fontWeight: line.bold ? FontWeight.w700 : FontWeight.w500,
+        );
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(line.left!, style: style)),
+            const SizedBox(width: Insets.sm),
+            Flexible(
+              child: Text(line.right!, textAlign: TextAlign.right, style: style),
+            ),
+          ],
+        );
       case ThermalLineKind.text:
         return Text(
           line.text,
@@ -97,7 +111,7 @@ class _Row extends StatelessWidget {
             ThermalAlign.right => TextAlign.right,
           },
           style: ThermalReceiptPreview._face.copyWith(
-            fontWeight: line.bold ? FontWeight.w700 : FontWeight.w400,
+            fontWeight: line.bold ? FontWeight.w700 : FontWeight.w500,
             // Double-size rows (a coupon's order number): the paper's most
             // visible line, matching the printer's double width/height mode.
             fontSize: line.big ? 24 : null,

@@ -26,6 +26,7 @@ import 'stock_adjust_dialog.dart';
 import 'stock_transfer_dialog.dart';
 import 'waste_log_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Maps the stockroom's vocabulary onto the shared badge tones. Local to
 /// this screen — Groceries and Menu Items render their own badges.
@@ -158,7 +159,7 @@ class _Thumbnail extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: ItemPhoto(
@@ -232,22 +233,15 @@ class _OverflowMenu extends ConsumerWidget {
 
   Future<void> _toggleArchive(BuildContext context, WidgetRef ref) async {
     final archived = !item.isArchived;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref
           .read(inventoryItemsProvider.notifier)
           .upsert(item.copyWith(isArchived: archived));
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            archived
-                ? AppStrings.itemArchived(item.name)
-                : AppStrings.itemRestored(item.name),
-          ),
-        ),
+      Toast.success(
+        archived ? AppStrings.itemArchived(item.name) : AppStrings.itemRestored(item.name),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.saveFailed(e))));
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 
@@ -272,7 +266,6 @@ class _OverflowMenu extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     // Leave first: this screen is watching the item that is about to stop
     // existing, and popping afterwards would flash the not-found state.
     context.canPop()
@@ -282,13 +275,9 @@ class _OverflowMenu extends ConsumerWidget {
     try {
       await ref.read(inventoryItemsProvider.notifier).delete(item.id);
       ref.read(stockMovementsProvider.notifier).clearForItem(item.id);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.itemDeleted(item.name))),
-      );
+      Toast.success(AppStrings.itemDeleted(item.name));
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.deleteFailed(e))),
-      );
+      Toast.danger(AppStrings.deleteFailed(e));
     }
   }
 }

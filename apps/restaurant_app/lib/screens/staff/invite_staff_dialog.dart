@@ -22,6 +22,7 @@ import '../../widgets/responsive_form_dialog.dart';
 import '../../widgets/section_label.dart';
 import '../../widgets/selectable_option_card.dart';
 import '../../widgets/staff/role_badge.dart';
+import '../../widgets/toast.dart';
 
 /// Business-wide vs single-store assignment for a new invite.
 enum StaffScope { business, store }
@@ -114,7 +115,6 @@ class _InviteStaffDialogState extends ConsumerState<InviteStaffDialog> {
           );
 
       if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
       final storeName = storeId == null
           ? null
@@ -123,14 +123,8 @@ class _InviteStaffDialogState extends ConsumerState<InviteStaffDialog> {
                 .where((s) => s.id == storeId)
                 .firstOrNull
                 ?.name;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            storeName == null
-                ? AppStrings.inviteSentTo(_name.text.trim())
-                : AppStrings.inviteSentToStore(_name.text.trim(), storeName),
-          ),
-        ),
+      Toast.success(
+        storeName == null ? AppStrings.inviteSentTo(_name.text.trim()) : AppStrings.inviteSentToStore(_name.text.trim(), storeName),
       );
     } on AuthException catch (e) {
       // Surfaces the backend's own message verbatim (e.g. its real 409
@@ -501,15 +495,8 @@ class _AddRoleDialogState extends ConsumerState<AddRoleDialog> {
       final roleName =
           ref.read(roleByIdProvider(roleId))?.displayName ??
           AppStrings.roleFallbackName;
-      final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.memberHasRole(widget.member.name, roleName),
-          ),
-        ),
-      );
+      Toast.success(AppStrings.memberHasRole(widget.member.name, roleName));
     } on AuthException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -677,7 +664,7 @@ class _PermissionChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: 3),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
         border: Border.all(color: context.semantic.hairline),
       ),
       child: Row(

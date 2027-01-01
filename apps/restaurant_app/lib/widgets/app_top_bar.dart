@@ -14,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../theme/breakpoints.dart';
 import 'chat_dialog.dart';
 import 'connection_status_pill.dart';
+import 'toast.dart';
 
 abstract final class AppTopBarKeys {
   static const accountMenu = Key('appTopBar.accountMenu');
@@ -93,11 +94,7 @@ class AppTopBar extends ConsumerWidget {
                           icon: Icons.help_outline_rounded,
                           tooltip: AppStrings.help,
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(AppStrings.helpComingSoon),
-                              ),
-                            );
+                            Toast.info(AppStrings.helpComingSoon);
                           },
                         ),
                         const SizedBox(width: Insets.md),
@@ -172,7 +169,7 @@ class AppTopBar extends ConsumerWidget {
                               color: colors.primaryContainer,
                               clipBehavior: Clip.antiAlias,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(Radii.base),
                               ),
                               child: Center(
                                 child: Text(
@@ -293,7 +290,7 @@ class _IconButton extends StatelessWidget {
           color: colors.surfaceContainerLowest,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(Radii.base),
             side: BorderSide(color: context.semantic.hairline),
           ),
           child: badgeCount > 0

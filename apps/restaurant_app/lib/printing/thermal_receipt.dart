@@ -30,7 +30,16 @@ class ThermalLine {
     this.align = ThermalAlign.left,
     this.bold = false,
     this.big = false,
-  }) : kind = ThermalLineKind.text;
+  }) : kind = ThermalLineKind.text,
+       left = null,
+       right = null;
+
+  /// Label on the left edge, value on the right edge of one row.
+  ThermalLine.pair(String this.left, String this.right, int width, {this.bold = false})
+    : text = _pair(left, right, width),
+      kind = ThermalLineKind.text,
+      align = ThermalAlign.left,
+      big = false;
 
   const ThermalLine.rule() : this._( '', ThermalLineKind.rule);
 
@@ -40,14 +49,23 @@ class ThermalLine {
     : kind = ThermalLineKind.qr,
       align = ThermalAlign.center,
       bold = false,
-      big = false;
+      big = false,
+      left = null,
+      right = null;
 
   const ThermalLine._(this.text, this.kind)
     : align = ThermalAlign.left,
       bold = false,
-      big = false;
+      big = false,
+      left = null,
+      right = null;
 
   final String text;
+
+  /// Set only on [ThermalLine.pair] rows, so the paper and the preview can pin
+  /// each side to its edge instead of relying on padding spaces.
+  final String? left;
+  final String? right;
   final ThermalLineKind kind;
   final ThermalAlign align;
   final bool bold;
@@ -60,7 +78,7 @@ class ThermalLine {
 /// items → totals → payment → thank-you note → QR (all receipt data except
 /// the welcome note).
 ///
-/// [lineWidth] is the paper's fixed column count: 42 for 80mm, 32 for 58mm.
+/// [lineWidth] is the paper's fixed column count: 36 for 80mm, 32 for 58mm.
 /// Every emitted text line fits it — the unit test pins that.
 List<ThermalLine> buildThermalReceipt({
   required Order order,
@@ -104,14 +122,16 @@ List<ThermalLine> buildThermalReceipt({
   lines.add(const ThermalLine.rule());
 
   // ——— Order block ———
-  lines.add(ThermalLine.text('Order No: ${order.id}'));
-  lines.add(ThermalLine.text('Receipt : $receiptNumber'));
-  lines.add(ThermalLine.text('Date    : ${Fmt.dayMonthTime(order.placedAt)}'));
-  lines.add(ThermalLine.text('Server  : ${order.serverName}'));
+  lines.add(ThermalLine.pair('Order No', order.id, lineWidth));
+  lines.add(ThermalLine.pair('Receipt', receiptNumber, lineWidth));
+  lines.add(
+    ThermalLine.pair('Date', Fmt.dayMonthTime(order.placedAt), lineWidth),
+  );
+  lines.add(ThermalLine.pair('Server', order.serverName, lineWidth));
   if (order.tableLabel != null && order.tableLabel!.trim().isNotEmpty) {
-    lines.add(ThermalLine.text('Table   : ${order.tableLabel!.trim()}'));
+    lines.add(ThermalLine.pair('Table', order.tableLabel!.trim(), lineWidth));
   }
-  lines.add(ThermalLine.text('Type    : ${order.orderType.label}'));
+  lines.add(ThermalLine.pair('Type', order.orderType.label, lineWidth));
   lines.add(const ThermalLine.rule());
 
   // ——— Items ———
@@ -121,12 +141,10 @@ List<ThermalLine> buildThermalReceipt({
       lines.add(ThermalLine.text(wrapped));
     }
     lines.add(
-      ThermalLine.text(
-        _pair(
-          '  ${line.quantity} x ${Fmt.money(line.unitPrice)}',
-          Fmt.money(line.lineTotal),
-          lineWidth,
-        ),
+      ThermalLine.pair(
+        '  ${line.quantity} x ${Fmt.money(line.unitPrice)}',
+        Fmt.money(line.lineTotal),
+        lineWidth,
       ),
     );
   }
@@ -134,54 +152,40 @@ List<ThermalLine> buildThermalReceipt({
 
   // ——— Totals ———
   lines.add(
-    ThermalLine.text(
-      _pair('Subtotal', Fmt.money(order.subtotal), lineWidth),
-    ),
+    ThermalLine.pair('Subtotal', Fmt.money(order.subtotal), lineWidth),
   );
   if (order.discountRate > 0) {
     lines.add(
-      ThermalLine.text(
-        _pair(
-          'Discount (${Fmt.percent(order.discountRate)})',
-          '-${Fmt.money(order.discount)}',
-          lineWidth,
-        ),
+      ThermalLine.pair(
+        'Discount (${Fmt.percent(order.discountRate)})',
+        '-${Fmt.money(order.discount)}',
+        lineWidth,
       ),
     );
   }
   if (order.taxRate > 0) {
     lines.add(
-      ThermalLine.text(
-        _pair(
-          'Tax (${Fmt.percent(order.taxRate)})',
-          Fmt.money(order.tax),
-          lineWidth,
-        ),
+      ThermalLine.pair(
+        'Tax (${Fmt.percent(order.taxRate)})',
+        Fmt.money(order.tax),
+        lineWidth,
       ),
     );
   }
   lines.add(
-    ThermalLine.text(
-      _pair('TOTAL', Fmt.money(order.total), lineWidth),
-      bold: true,
-    ),
+    ThermalLine.pair('TOTAL', Fmt.money(order.total), lineWidth, bold: true),
   );
   lines.add(const ThermalLine.rule());
 
   // ——— Payment ———
-  lines.add(ThermalLine.text('Paid by ${order.paymentType.label}'));
+  lines.add(ThermalLine.pair('Paid by', order.paymentType.label, lineWidth));
   final tendered = order.amountTendered;
   if (tendered != null) {
-    lines.add(
-      ThermalLine.text(
-        _pair('Tendered', Fmt.money(tendered), lineWidth),
-      ),
-    );
+    lines.add(ThermalLine.pair('Tendered', Fmt.money(tendered), lineWidth));
+    // Printed even at zero, so every cash receipt has the same rows.
     final change = order.payment.changeFor(order.totals);
-    if (change != null && change > 0) {
-      lines.add(
-        ThermalLine.text(_pair('Change', Fmt.money(change), lineWidth)),
-      );
+    if (change != null) {
+      lines.add(ThermalLine.pair('Change', Fmt.money(change), lineWidth));
     }
   }
   lines.add(const ThermalLine.rule());
@@ -217,7 +221,9 @@ List<ThermalLine> buildThermalReceipt({
 
 /// The QR payload: every receipt field a verifier needs, machine-readable.
 ///
-/// Deliberately excludes the welcome note — it is decoration, not data.
+/// Deliberately excludes the welcome note — it is decoration, not data. A very
+/// long order carries its item count instead of its item list: past
+/// [_maxQrBytes] the code's squares get too small for the printer.
 String thermalReceiptQrPayload({
   required Order order,
   required String storeName,
@@ -234,7 +240,7 @@ String thermalReceiptQrPayload({
     payment['tendered'] = tendered;
     if (change != null && change > 0) payment['change'] = change;
   }
-  return jsonEncode({
+  Map<String, Object> payload({required bool withLines}) => {
     'v': 1,
     'store': {
       'name': storeName,
@@ -252,7 +258,8 @@ String thermalReceiptQrPayload({
         'table': order.tableLabel!.trim(),
       'type': order.orderType.name,
     },
-    'lines': [
+    if (!withLines) 'itemCount': order.itemCount,
+    if (withLines) 'lines': [
       for (final line in order.lines)
         {
           'name': line.name,
@@ -270,8 +277,15 @@ String thermalReceiptQrPayload({
       'total': order.total,
     },
     'payment': payment,
-  });
+  };
+
+  final full = jsonEncode(payload(withLines: true));
+  return utf8.encode(full).length <= _maxQrBytes
+      ? full
+      : jsonEncode(payload(withLines: false));
 }
+
+const _maxQrBytes = 1400;
 
 /// Renders [lines] to fixed-width plain text — what an ESC/POS encoder (or a
 /// log) consumes. The `qr` line is emitted as a `{QR:...}` marker carrying
@@ -301,10 +315,10 @@ String renderThermalText(
   return out.toString();
 }
 
-/// Paper geometry. 80mm paper at the common font-A pitch fits 42 readable
-/// columns; 58mm fits 32.
+/// Paper geometry. 80mm paper (72mm of it printable) fits 36 columns of the
+/// heavy face the receipt is printed in; 58mm fits 32.
 abstract final class ThermalReceipt {
-  static const int lineWidth = 42;
+  static const int lineWidth = 36;
   static const int narrowLineWidth = 32;
 }
 

@@ -237,7 +237,7 @@ class DetailPanel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: context.semantic.hairline),
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Padding(
         padding: const EdgeInsets.all(Insets.lg),

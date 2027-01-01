@@ -316,7 +316,7 @@ class _LegendRow extends StatelessWidget {
             width: 10,
             decoration: BoxDecoration(
               color: colour,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(Radii.base),
             ),
           ),
           const SizedBox(width: Insets.sm),

@@ -6,6 +6,7 @@ import '../../models/inventory_item.dart';
 import '../../providers/requisition_cart_provider.dart';
 import '../../providers/suppliers_provider.dart';
 import '../../screens/purchasing/requisition_cart_dialog.dart';
+import '../toast.dart';
 
 /// Default quantity when an inventory line is sent to the order cart: the
 /// item's own reorder quantity when one is set, else its reorder level,
@@ -44,13 +45,8 @@ void addItemToOrderCart(
         supplierName: preferred?.name,
         assignmentSource: preferred == null ? null : 'preferred',
       );
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(AppStrings.addedToOrderCart(item.name)),
-      action: SnackBarAction(
-        label: AppStrings.viewCartAction,
-        onPressed: () => showRequisitionCart(context),
-      ),
-    ),
+  Toast.success(
+    AppStrings.addedToOrderCart(item.name),
+    action: ToastAction(label: AppStrings.viewCartAction, onPressed: () => showRequisitionCart(context)),
   );
 }

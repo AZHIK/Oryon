@@ -9,6 +9,7 @@ import '../../theme/breakpoints.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import '../../widgets/section_label.dart';
+import '../../widgets/toast.dart';
 
 /// Opens the add/edit courier form dialog. Returns the saved courier, or
 /// null if dismissed — mirrors `showCustomerFormDialog`.
@@ -62,7 +63,6 @@ class _CourierFormDialogState extends ConsumerState<_CourierFormDialog> {
     if (!_formKey.currentState!.validate()) return;
 
     final isEdit = widget.courier != null;
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
 
     final name = _name.text.trim();
@@ -91,19 +91,15 @@ class _CourierFormDialogState extends ConsumerState<_CourierFormDialog> {
 
       if (!mounted) return;
       Navigator.of(context).pop(saved);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.courierSaved(saved.name, isEdit))),
-      );
+      Toast.success(AppStrings.courierSaved(saved.name, isEdit));
     } on CourierApiException catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.danger(e.message);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.saveFailed(e))),
-      );
+      Toast.danger(AppStrings.saveFailed(e));
     }
   }
 

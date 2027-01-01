@@ -123,7 +123,7 @@ class _LoadingBar extends StatelessWidget {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           child: SizedBox(
             height: 3,
             width: 132,

@@ -20,6 +20,7 @@ import '../../widgets/data_page/reusable_data_table.dart';
 import '../../widgets/data_page/summary_metric_card.dart';
 import 'customer_form_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Customer list built on the shared data-page layer, modeled on InventoryScreen.
 class CustomersScreen extends ConsumerWidget {
@@ -183,16 +184,11 @@ class CustomersScreen extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(customersProvider.notifier).delete(customer.id);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.customerDeleted(customer.name)),
-        ),
-      );
+      Toast.success(AppStrings.customerDeleted(customer.name));
     } on CustomerOfflineMutationException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.warning(e.message);
     }
   }
 

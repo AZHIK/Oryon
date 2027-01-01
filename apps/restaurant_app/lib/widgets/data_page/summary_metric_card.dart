@@ -82,7 +82,7 @@ class SummaryMetricCard extends StatelessWidget {
                   width: 30,
                   decoration: BoxDecoration(
                     color: tint.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(Radii.sm),
+                    borderRadius: BorderRadius.circular(Radii.base),
                   ),
                   child: Icon(icon, size: 17, color: tint),
                 ),

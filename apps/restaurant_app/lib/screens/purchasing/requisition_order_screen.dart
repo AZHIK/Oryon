@@ -454,7 +454,7 @@ class _StatusBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Text(
         label,

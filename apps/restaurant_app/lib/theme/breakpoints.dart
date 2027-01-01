@@ -95,12 +95,11 @@ abstract final class Layout {
   }
 }
 
+/// The one corner radius in the app. Every button, field, card, dialog, badge
+/// and menu uses it, so they stay uniform: change it here, never per widget.
+/// Only true circles (avatars, status dots) are round.
 abstract final class Radii {
-  static const double sm = 8;
-  static const double md = 14;
-  static const double lg = 20;
-  static const double pill = 999;
+  static const double base = 8;
 
-  static const BorderRadius card = BorderRadius.all(Radius.circular(md));
-  static const BorderRadius panel = BorderRadius.all(Radius.circular(lg));
+  static const BorderRadius card = BorderRadius.all(Radius.circular(base));
 }

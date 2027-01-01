@@ -224,7 +224,7 @@ class DashboardGreetingHeader extends ConsumerWidget {
                       ),
                       decoration: BoxDecoration(
                         color: colors.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(Radii.pill),
+                        borderRadius: BorderRadius.circular(Radii.base),
                         border: Border.all(color: context.semantic.hairline),
                       ),
                       child: Row(
@@ -265,7 +265,7 @@ class DashboardGreetingHeader extends ConsumerWidget {
                         color: isMobile ? colors.surfaceContainerLowest : null,
                         clipBehavior: Clip.antiAlias,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(Radii.base),
                           side: isMobile
                               ? BorderSide(color: context.semantic.hairline)
                               : BorderSide.none,
@@ -277,7 +277,7 @@ class DashboardGreetingHeader extends ConsumerWidget {
                                 : LinearGradient(
                                     colors: [colors.primary, colors.tertiary],
                                   ),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(Radii.base),
                           ),
                           child: IconButton(
                             padding: EdgeInsets.zero,
@@ -513,7 +513,7 @@ class DashboardCard extends StatelessWidget {
           : DashboardStyle.cardPadding,
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        borderRadius: Radii.card,
         border: Border.all(color: context.semantic.hairline),
         boxShadow: mobile
             ? null
@@ -601,7 +601,7 @@ class DashboardSectionHeader extends StatelessWidget {
         if (actionLabel != null && onAction != null)
           InkWell(
             onTap: onAction,
-            borderRadius: BorderRadius.circular(Radii.pill),
+            borderRadius: BorderRadius.circular(Radii.base),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: Insets.sm,

@@ -134,9 +134,8 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
     final pending = await (db.select(db.pendingSales)
           ..where((row) => row.storeId.equals(storeId)))
         .get();
-    final localOrderIdByClientSaleId = {
-      for (final row in pending)
-        if (row.localOrderId != null) row.clientSaleId: row.localOrderId!,
+    final localByClientSaleId = {
+      for (final row in pending) row.clientSaleId: row,
     };
 
     return [
@@ -145,7 +144,8 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
           sale: sale,
           lines: linesBySaleId[sale.id] ?? const [],
           itemsById: itemsById,
-          localOrderId: localOrderIdByClientSaleId[sale.clientSaleId],
+          localOrderId: localByClientSaleId[sale.clientSaleId]?.localOrderId,
+          local: localByClientSaleId[sale.clientSaleId],
         ),
     ];
   }

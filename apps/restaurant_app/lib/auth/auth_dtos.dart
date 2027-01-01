@@ -103,8 +103,7 @@ class OnboardingStatusOutput {
       kind == IdentifierKind.email ? isEmailVerified : isPhoneVerified;
 
   /// True when the account was created through the phone-first (OTP-only)
-  /// path, which never asks for a name — /auth/register is the only path
-  /// that populates it up front.
+  /// path, which never asks for a name.
   bool get needsProfile => fullName.trim().isEmpty;
 
   factory OnboardingStatusOutput.fromJson(Map<String, dynamic> json) {

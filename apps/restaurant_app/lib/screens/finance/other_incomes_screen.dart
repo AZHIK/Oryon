@@ -21,6 +21,7 @@ import '../../widgets/finance/finance_tab_bar.dart';
 import 'other_income_filter_panel.dart';
 import '../../widgets/dialogs/other_income_form_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 class OtherIncomesScreen extends ConsumerWidget {
   const OtherIncomesScreen({super.key});
@@ -177,16 +178,11 @@ class OtherIncomesScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(otherIncomesProvider.notifier).delete(income.id);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.incomeDeleted(income.description)),
-        ),
-      );
+      Toast.success(AppStrings.incomeDeleted(income.description));
     } on FinanceOfflineMutationException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.warning(e.message);
     }
   }
 

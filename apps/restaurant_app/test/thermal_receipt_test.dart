@@ -50,11 +50,11 @@ void main() {
 
       expect(text, contains('Mama Ntilie Kitchen'));
       expect(text, contains('+255 700 000 000'));
-      expect(text, contains('Order No: ORD-0042'));
-      expect(text, contains('Receipt : INV-0042'));
+      expect(text, matches(RegExp(r'Order No +ORD-0042')));
+      expect(text, matches(RegExp(r'Receipt +INV-0042')));
       expect(text, contains('Pilau Beef x2'));
       expect(text, contains('TOTAL'));
-      expect(text, contains('Paid by Cash'));
+      expect(text, matches(RegExp(r'Paid by +Cash')));
       expect(text, contains('Tendered'));
       expect(text, contains('Change'));
       expect(text, contains('Thank you, welcome again!'));
@@ -100,6 +100,19 @@ void main() {
       expect(qr, isNot(contains('welcome')));
     });
 
+    test('exact cash still prints Tendered and Change', () {
+      final sample = _sampleOrder();
+      final text = renderThermalText(
+        buildThermalReceipt(
+          order: sample.copyWith(amountTendered: sample.total),
+          storeName: 'Kiosk',
+          receiptNumber: 'INV-0042',
+        ),
+      );
+      expect(text, contains('Tendered'));
+      expect(text, contains('Change'));
+    });
+
     test('skips empty optional blocks without breaking layout', () {
       final takeaway = Order(
         id: 'ORD-0043',
@@ -128,8 +141,8 @@ void main() {
       );
       expect(text, isNot(contains('Table')));
       expect(text, isNot(contains('Tendered')));
-      expect(text, contains('Order No: ORD-0043'));
-      expect(text, contains('Paid by Card'));
+      expect(text, matches(RegExp(r'Order No +ORD-0043')));
+      expect(text, matches(RegExp(r'Paid by +Card')));
     });
   });
 }

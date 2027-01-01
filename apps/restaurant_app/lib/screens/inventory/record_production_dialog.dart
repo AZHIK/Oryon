@@ -12,6 +12,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/responsive_form_dialog.dart';
 import 'stock_dialog_shared.dart';
+import '../../widgets/toast.dart';
 
 /// Opens the target-based record-production dialog for [recipe].
 ///
@@ -198,7 +199,6 @@ class _RecordProductionDialogState
   }
 
   Future<void> _submit() async {
-    final messenger = ScaffoldMessenger.of(context);
     final target = _target;
     final actual = _effectiveActual;
     if (target == null || actual == null || !_measuredValid) return;
@@ -237,9 +237,7 @@ class _RecordProductionDialogState
       if (!mounted) return;
       setState(() => _submitting = false);
       final message = e is InventoryApiException ? e.message : e.toString();
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.recordFailed(message))),
-      );
+      Toast.danger(AppStrings.recordFailed(message));
     }
   }
 
@@ -359,7 +357,6 @@ class _RecordProductionDialogState
   /// (ingredients leave stock, as the cook is about to use them) and waits
   /// on the Runs tab for its actual yield.
   Future<void> _finishLater() async {
-    final messenger = ScaffoldMessenger.of(context);
     final target = _target;
     if (target == null || target <= 0 || !_measuredValid) return;
     final leadingId = widget.recipe.components.first.rawMaterialItemId;
@@ -385,16 +382,12 @@ class _RecordProductionDialogState
           );
       if (!mounted) return;
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.savedCooking)),
-      );
+      Toast.success(AppStrings.savedCooking);
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
       final message = e is InventoryApiException ? e.message : e.toString();
-      messenger.showSnackBar(
-        SnackBar(content: Text(AppStrings.recordFailed(message))),
-      );
+      Toast.danger(AppStrings.recordFailed(message));
     }
   }
 }
@@ -629,7 +622,7 @@ class _ConfirmStep extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(Insets.md),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.md),
+            borderRadius: BorderRadius.circular(Radii.base),
             border: Border.all(color: context.semantic.hairline),
           ),
           child: Column(

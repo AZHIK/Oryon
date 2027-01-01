@@ -52,7 +52,7 @@ class LowStockAlertBanner extends StatelessWidget {
       color: isMobile ? colors.surfaceContainerLowest : semantic.warningContainer,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(
           color: isMobile ? context.semantic.hairline : semantic.warning,
         ),

@@ -10,6 +10,7 @@ import '../../theme/breakpoints.dart';
 import '../../utils/dialog_helper.dart';
 import '../../utils/email_validation.dart';
 import '../../utils/phone_validation.dart';
+import '../toast.dart';
 
 /// The signed-in user's own email/phone and whether each is verified.
 ///
@@ -132,11 +133,10 @@ class IdentifierStatus extends ConsumerWidget {
 
   Future<void> _verify(BuildContext context, WidgetRef ref) async {
     final api = IdentityServiceApi(dio: ref.read(identityServiceDioProvider));
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await api.requestIdentifierVerification(kind);
     } on AuthException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.danger(e.message);
       return;
     }
     if (!context.mounted) return;

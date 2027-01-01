@@ -236,7 +236,7 @@ class _EvidenceChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.base),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

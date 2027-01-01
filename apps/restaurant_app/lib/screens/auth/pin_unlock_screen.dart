@@ -14,7 +14,7 @@ import '../../router/app_router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../../widgets/auth/auth_scaffold.dart';
-import '../../widgets/auth/pin_keypad.dart';
+import '../../widgets/auth/pin_entry.dart';
 import '../../widgets/staff/role_badge.dart';
 
 abstract final class PinUnlockKeys {
@@ -97,18 +97,12 @@ class _PinUnlockScreenState extends ConsumerState<PinUnlockScreen> {
     }
   }
 
-  void _onDigit(String digit) {
-    if (_success || _entered.length >= _pinLength) return;
+  void _onChanged(String value) {
     setState(() {
       _error = false;
-      _entered += digit;
+      _entered = value;
     });
-    if (_entered.length == _pinLength) _submit();
-  }
-
-  void _onBackspace() {
-    if (_success || _entered.isEmpty) return;
-    setState(() => _entered = _entered.substring(0, _entered.length - 1));
+    if (value.length == _pinLength) _submit();
   }
 
   Future<void> _submit() async {
@@ -193,15 +187,14 @@ class _PinUnlockScreenState extends ConsumerState<PinUnlockScreen> {
             _LockedOut(secondsLeft: _secondsLeft)
           else
             _Entry(
-              entered: _entered.length,
+              entered: _entered,
               length: _pinLength,
               error: _error,
               success: _success,
               shakeToken: _shakeToken,
               attemptsLeft:
                   SessionState.maxAttempts - session.failedAttempts,
-              onDigit: _onDigit,
-              onBackspace: _onBackspace,
+              onChanged: _onChanged,
             ),
         ],
       ),
@@ -217,72 +210,53 @@ class _Entry extends StatelessWidget {
     required this.success,
     required this.shakeToken,
     required this.attemptsLeft,
-    required this.onDigit,
-    required this.onBackspace,
+    required this.onChanged,
   });
 
-  final int entered;
+  final String entered;
   final int length;
   final bool error;
   final bool success;
   final int shakeToken;
   final int attemptsLeft;
-  final ValueChanged<String> onDigit;
-  final VoidCallback onBackspace;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        PinDots(
-          key: PinUnlockKeys.dots,
-          length: length,
-          filled: entered,
-          error: error,
-          success: success,
-          shakeToken: shakeToken,
-        ),
-        const SizedBox(height: Insets.md),
-        SizedBox(
-          height: 34,
-          child: Center(
-            child: success
-                ? Icon(
-                    Icons.check_circle_rounded,
-                    color: context.semantic.success,
-                    size: 22,
-                  )
-                : !error
-                ? Text(
-                    AppStrings.enterPin(length),
-                    style: context.text.bodySmall?.copyWith(
-                      color: context.colors.onSurfaceVariant,
-                    ),
-                  )
-                : Text(
-                    // The remaining count only appears once one has been used,
-                    // so a first slip is a nudge rather than a warning.
-                    attemptsLeft <= 1
-                        ? AppStrings.incorrectPinLast
-                        : AppStrings.incorrectPinLeft(attemptsLeft),
-                    key: PinUnlockKeys.error,
-                    textAlign: TextAlign.center,
-                    style: context.text.bodySmall?.copyWith(
-                      color: context.semantic.danger,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-          ),
-        ),
-        const SizedBox(height: Insets.sm),
-        PinKeypad(
-          enabled: !success,
-          onDigit: onDigit,
-          onBackspace: onBackspace,
-        ),
-      ],
+    return PinEntry(
+      indicatorKey: PinUnlockKeys.dots,
+      length: length,
+      value: entered,
+      onChanged: onChanged,
+      error: error,
+      success: success,
+      shakeToken: shakeToken,
+      status: success
+          ? Icon(
+              Icons.check_circle_rounded,
+              color: context.semantic.success,
+              size: 22,
+            )
+          : !error
+          ? Text(
+              AppStrings.enterPin(length),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            )
+          : Text(
+              // The remaining count only appears once one has been used,
+              // so a first slip is a nudge rather than a warning.
+              attemptsLeft <= 1
+                  ? AppStrings.incorrectPinLast
+                  : AppStrings.incorrectPinLeft(attemptsLeft),
+              key: PinUnlockKeys.error,
+              textAlign: TextAlign.center,
+              style: context.text.bodySmall?.copyWith(
+                color: context.semantic.danger,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
     );
   }
 }
@@ -352,7 +326,7 @@ class _LockedOut extends StatelessWidget {
         ),
         const SizedBox(height: Insets.lg),
         ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           child: LinearProgressIndicator(
             value: secondsLeft / SessionState.lockoutDuration.inSeconds,
             minHeight: 4,

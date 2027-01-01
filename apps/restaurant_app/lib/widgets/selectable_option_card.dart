@@ -48,7 +48,7 @@ class SelectableOptionCard extends StatelessWidget {
       color: selected ? colors.primaryContainer : colors.surfaceContainerLowest,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.sm + 2),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(
           color: selected ? colors.primary : context.semantic.hairline,
         ),

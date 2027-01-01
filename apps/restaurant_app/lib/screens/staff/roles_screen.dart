@@ -18,6 +18,7 @@ import '../../widgets/data_page/status_badge.dart';
 import '../../widgets/data_page/summary_metric_card.dart';
 import 'role_form_dialog.dart';
 import '../../utils/dialog_helper.dart';
+import '../../widgets/toast.dart';
 
 /// Roles and what each one can do.
 ///
@@ -144,12 +145,10 @@ class RolesScreen extends ConsumerWidget {
     try {
       final copy = await ref.read(rolesProvider.notifier).duplicate(role.id);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.roleDuplicated(copy.displayName))),
-      );
+      Toast.success(AppStrings.roleDuplicated(copy.displayName));
     } on AuthException catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.danger(e.message);
     }
   }
 
@@ -181,14 +180,10 @@ class RolesScreen extends ConsumerWidget {
     try {
       await ref.read(rolesProvider.notifier).delete(role.id);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
-        SnackBar(content: Text(AppStrings.roleDeleted(role.displayName))),
-      );
+      Toast.success(AppStrings.roleDeleted(role.displayName));
     } on AuthException catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      Toast.danger(e.message);
     }
   }
 }
@@ -333,7 +328,7 @@ class _PermissionsCell extends StatelessWidget {
         ),
         const SizedBox(height: Insets.xs + 1),
         ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.base),
           child: LinearProgressIndicator(
             value: fraction,
             minHeight: 4,

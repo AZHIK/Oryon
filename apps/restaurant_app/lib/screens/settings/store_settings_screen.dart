@@ -19,6 +19,7 @@ import '../../widgets/field_pair.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/receipt/coupon_dialog.dart';
 import '../../widgets/receipt/receipt_dialog.dart';
+import '../../widgets/toast.dart';
 
 /// Widget keys for the store settings form.
 abstract final class StoreSettingsKeys {
@@ -130,11 +131,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
     _pushTaxToServer(saved);
 
     setState(() => _dirty = false);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(
-      SnackBar(content: Text(AppStrings.storeSettingsSaved)),
-    );
+    Toast.success(AppStrings.storeSettingsSaved);
   }
 
   Future<void> _pushTaxToServer(StoreSettings saved) async {
@@ -150,12 +147,8 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
           );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Saved on this device. Tax change will reach the server when online.',
-          ),
-        ),
+      Toast.warning(
+        'Saved on this device. Tax change will reach the server when online.',
       );
     }
   }
@@ -770,7 +763,7 @@ class _TimeChip extends StatelessWidget {
       color: context.colors.surfaceContainerHigh,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(color: context.semantic.hairline),
       ),
       child: InkWell(
@@ -833,7 +826,7 @@ class SettingSwitchTile extends StatelessWidget {
     return Material(
       color: colors.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: BorderRadius.circular(Radii.base),
         side: BorderSide(color: context.semantic.hairline),
       ),
       clipBehavior: Clip.antiAlias,
