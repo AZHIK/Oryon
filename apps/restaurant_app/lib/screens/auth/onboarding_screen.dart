@@ -7,6 +7,7 @@ import '../../models/business_profile.dart';
 import '../../models/business_role.dart';
 import '../../constants/app_durations.dart';
 import '../../constants/app_limits.dart';
+import '../../constants/app_features.dart';
 import '../../constants/app_strings.dart';
 import '../../models/order.dart';
 import '../../models/store_location.dart';
@@ -34,7 +35,6 @@ abstract final class OnboardingKeys {
   static const businessName = Key('onboarding.businessName');
   static const businessType = Key('onboarding.businessType');
   static const cuisineType = Key('onboarding.cuisineType');
-  static const licenseDocumentUrl = Key('onboarding.licenseDocumentUrl');
   static const locationName = Key('onboarding.locationName');
   static const address = Key('onboarding.address');
   static const phone = Key('onboarding.phone');
@@ -124,7 +124,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _businessName = TextEditingController();
   BusinessType _businessType = BusinessType.restaurant;
   final _cuisineType = TextEditingController();
-  final _licenseDocumentUrl = TextEditingController();
   Uint8List? _logoBytes;
 
   // Step 2
@@ -182,7 +181,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     for (final controller in [
       _businessName,
       _cuisineType,
-      _licenseDocumentUrl,
       _locationName,
       _address,
       _phone,
@@ -326,7 +324,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             taxId: _taxId.text.trim(),
             registrationNumber: _registrationNumber.text.trim(),
             cuisineType: _cuisineType.text.trim(),
-            licenseDocumentUrl: _licenseDocumentUrl.text.trim(),
           );
 
       // The team step's role picker reads the freshly seeded roles.
@@ -577,17 +574,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 InputDecoration(hintText: AppStrings.cuisineExample),
           ),
         ),
-        const SizedBox(height: Insets.lg),
-        LabeledFormField(
-          label: AppStrings.licenseDoc,
-          helper: AppStrings.licenseDocHelper,
-          child: TextField(
-            key: OnboardingKeys.licenseDocumentUrl,
-            controller: _licenseDocumentUrl,
-            keyboardType: TextInputType.url,
-            decoration: InputDecoration(hintText: AppStrings.urlExample),
-          ),
-        ),
       ],
     );
   }
@@ -747,28 +733,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
         ],
-        const SizedBox(height: Insets.lg),
-        LabeledFormField(
-          label: AppStrings.taxId,
-          helper: AppStrings.taxIdHelper,
-          child: TextField(
-            key: OnboardingKeys.taxId,
-            controller: _taxId,
-            decoration:
-                InputDecoration(hintText: AppStrings.taxIdExample),
+        if (AppFeatures.collectTaxAndRegistrationIds) ...[
+          const SizedBox(height: Insets.lg),
+          LabeledFormField(
+            label: AppStrings.taxId,
+            helper: AppStrings.taxIdHelper,
+            child: TextField(
+              key: OnboardingKeys.taxId,
+              controller: _taxId,
+              decoration:
+                  InputDecoration(hintText: AppStrings.taxIdExample),
+            ),
           ),
-        ),
-        const SizedBox(height: Insets.lg),
-        LabeledFormField(
-          label: AppStrings.regNumber,
-          helper: AppStrings.optional,
-          child: TextField(
-            key: OnboardingKeys.registrationNumber,
-            controller: _registrationNumber,
-            decoration:
-                InputDecoration(hintText: AppStrings.regNumberExample),
+          const SizedBox(height: Insets.lg),
+          LabeledFormField(
+            label: AppStrings.regNumber,
+            helper: AppStrings.optional,
+            child: TextField(
+              key: OnboardingKeys.registrationNumber,
+              controller: _registrationNumber,
+              decoration:
+                  InputDecoration(hintText: AppStrings.regNumberExample),
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: Insets.lg),
         LabeledFormField(
           label: AppStrings.defaultOrderType,

@@ -86,12 +86,12 @@ requirement anyway.
 | ACME email | `ops@oryonfoods.com` |
 | Admin email | `admin@oryonfoods.com` |
 | Office/VPN public IP for admin access | `198.51.100.7` |
-| Africa's Talking username and API key | production account, **not** `sandbox` |
+| RodSMS API key and approved sender ID | key needs the `sms:send` permission |
 | Brevo API key and verified sender | `no-reply@oryonfoods.com` |
 | Meta WhatsApp app secret and a verify token you invent | required by `deploy.sh` |
 
-`deploy.sh` refuses to run when `at_api_key`, `brevo_api_key`, or
-`whatsapp_app_secret` is empty, when `AT_USERNAME=sandbox`, or when any checked
+`deploy.sh` refuses to run when `rodsms_api_key`, `brevo_api_key`, or
+`whatsapp_app_secret` is empty, or when any checked
 value still contains `REPLACE`/`example.com`. Obtain these credentials first.
 
 ### Host prerequisites
@@ -264,9 +264,8 @@ SOCKET_PROXY_IMAGE=tecnativa/docker-socket-proxy:0.2
 POSTGRES_IMAGE=postgres:16.4-alpine
 REDIS_IMAGE=redis:7.4-alpine
 
-SMS_PROVIDER=africastalking
-AT_USERNAME=<production-username>
-AT_SENDER_ID=ORYON
+SMS_PROVIDER=rodsms
+RODSMS_SENDER_ID="<approved-sender-id>"
 
 EMAIL_PROVIDER=brevo
 BREVO_FROM_EMAIL=no-reply@oryonfoods.com
@@ -358,7 +357,7 @@ wizard:
 ```bash
 cd /opt/oryonfoods
 
-sudo bash -c 'printf %s "AFRICASTALKING_API_KEY" > secrets/at_api_key'
+sudo bash -c 'printf %s "RODSMS_API_KEY"         > secrets/rodsms_api_key'
 sudo bash -c 'printf %s "BREVO_API_KEY"          > secrets/brevo_api_key'
 sudo bash -c 'printf %s "META_APP_SECRET"        > secrets/whatsapp_app_secret'
 sudo bash -c 'printf %s "WEBHOOK_VERIFY_TOKEN"   > secrets/whatsapp_webhook_verify_token'
@@ -544,8 +543,8 @@ the previous image remains compatible with the current schema.
 | `IMAGE_TAG still contains a placeholder` | `.env` still has `sha-REPLACE`. |
 | `configure.sh`: `IMAGE_TAG still contains a placeholder` | Pressing Enter accepted `sha-REPLACE`; enter the real CI tag. |
 | `AUTH_HOST still contains a placeholder` | An `example.com` or `REPLACE` value remains in a checked field. |
-| `Missing or empty secret: .../at_api_key` | §7 not done, or the file was written without `sudo`. |
-| `AT_USERNAME must be ... not 'sandbox'` | Use the production Africa's Talking username. |
+| `Missing or empty secret: .../rodsms_api_key` | §7 not done, or the file was written without `sudo`. |
+| `RODSMS_SENDER_ID still contains a placeholder` | Set the sender ID approved in the RodSMS dashboard. |
 | Certificate not issued | DNS not propagated, port 80 blocked by provider firewall/UFW, Cloudflare proxied, or `acme.json` is not `600`. |
 | HTTP does not redirect | Traefik `web` entrypoint or port 80 unreachable. |
 | `403` on `/docs` or `/admin` | Expected unless the source IP is in `ADMIN_ALLOWLIST`. |

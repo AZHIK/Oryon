@@ -16,7 +16,9 @@ import '../../router/app_router.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
 import '../../widgets/detail_page/detail_page_scaffold.dart';
+import '../../auth/auth_dtos.dart';
 import '../../widgets/saved_tick.dart';
+import '../../widgets/settings/identifier_status.dart';
 import '../../widgets/image_upload_field.dart';
 import '../../widgets/labeled_form_field.dart';
 import '../../widgets/staff/role_badge.dart';
@@ -268,6 +270,10 @@ class _ProfilePanelState extends ConsumerState<_ProfilePanel> {
               readOnly: true,
             ),
           ),
+          IdentifierStatus(
+            kind: IdentifierKind.email,
+            onSaved: (value) => widget.email.text = value,
+          ),
           const SizedBox(height: Insets.lg),
           LabeledFormField(
             label: AppStrings.phoneField3,
@@ -277,6 +283,10 @@ class _ProfilePanelState extends ConsumerState<_ProfilePanel> {
               keyboardType: TextInputType.phone,
               readOnly: true,
             ),
+          ),
+          IdentifierStatus(
+            kind: IdentifierKind.phone,
+            onSaved: (value) => widget.phone.text = value,
           ),
           const SizedBox(height: Insets.sm),
           Text(

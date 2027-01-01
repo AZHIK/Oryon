@@ -84,6 +84,8 @@ class FakeIdentityBackendState {
   String fullName = 'Test User';
   String? email;
   String? phone;
+  bool isEmailVerified = false;
+  bool isPhoneVerified = false;
   bool needsOnboarding = true;
   String? businessId;
   String? businessName;
@@ -172,7 +174,28 @@ class FakeIdentityAdapter implements HttpClientAdapter {
         'business_name': state.businessName,
         'full_name': state.fullName,
         'email': state.email,
+        'phone': state.phone,
+        'is_email_verified': state.isEmailVerified,
+        'is_phone_verified': state.isPhoneVerified,
       }, 200);
+    }
+
+    // Verify a saved email/phone. '123456' is the only code that works.
+    for (final kind in ['email', 'phone']) {
+      if (method == 'POST' && path.endsWith('/users/me/$kind/verify/request')) {
+        return _json(null, 204);
+      }
+      if (method == 'POST' && path.endsWith('/users/me/$kind/verify')) {
+        if (body['code'] != '123456') {
+          return _json({'detail': 'Invalid or expired verification code'}, 400);
+        }
+        if (kind == 'email') {
+          state.isEmailVerified = true;
+        } else {
+          state.isPhoneVerified = true;
+        }
+        return _json({'email': state.email, 'phone': state.phone}, 200);
+      }
     }
 
     if (method == 'PATCH' && path.endsWith('/users/me')) {

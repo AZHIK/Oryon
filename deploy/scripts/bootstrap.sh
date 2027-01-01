@@ -103,7 +103,7 @@ fi
 
 # Provider credentials cannot be generated. Create the files so the stack is
 # complete, then require the operator to fill the ones in use.
-for name in at_api_key brevo_api_key mailjet_api_key mailjet_secret_key \
+for name in rodsms_api_key brevo_api_key mailjet_api_key mailjet_secret_key \
             whatsapp_app_secret whatsapp_webhook_verify_token; do
     if [[ ! -e "$SECRETS_DIR/$name" ]]; then
         : > "$SECRETS_DIR/$name"
@@ -208,5 +208,5 @@ chmod 600 "$ENV_FILE"
 
 log "Secrets and rendered configuration are ready."
 log "Next: ensure the provider credential files are filled (configure.sh does this), then run scripts/deploy.sh."
-log "Provider files: at_api_key, brevo_api_key, whatsapp_app_secret, whatsapp_webhook_verify_token."
+log "Provider files: rodsms_api_key, brevo_api_key, whatsapp_app_secret, whatsapp_webhook_verify_token."
 log "Optional: mailjet_* if EMAIL_PROVIDER=mailjet, and b2_* / restic settings for backups."

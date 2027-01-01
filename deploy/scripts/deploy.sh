@@ -16,7 +16,7 @@ require_root
 load_env
 fix_secret_permissions
 
-require_env ACME_EMAIL CORS_ALLOWED_ORIGINS ADMIN_EMAIL AT_USERNAME BREVO_FROM_EMAIL
+require_env ACME_EMAIL CORS_ALLOWED_ORIGINS ADMIN_EMAIL RODSMS_SENDER_ID BREVO_FROM_EMAIL
 
 check_placeholders "$AUTH_HOST" AUTH_HOST
 check_placeholders "$INVENTORY_HOST" INVENTORY_HOST
@@ -26,7 +26,7 @@ check_placeholders "$CORS_ALLOWED_ORIGINS" CORS_ALLOWED_ORIGINS
 check_placeholders "$ADMIN_EMAIL" ADMIN_EMAIL
 check_placeholders "$IMAGE_REGISTRY" IMAGE_REGISTRY
 check_placeholders "$IMAGE_TAG" IMAGE_TAG
-check_placeholders "$AT_USERNAME" AT_USERNAME
+check_placeholders "$RODSMS_SENDER_ID" RODSMS_SENDER_ID
 check_placeholders "$BREVO_FROM_EMAIL" BREVO_FROM_EMAIL
 
 for secret in \
@@ -38,7 +38,7 @@ for secret in \
     inventory_db_url pos_db_url \
     jwt_private.pem jwt_public.pem \
     internal_service_token admin_password \
-    at_api_key whatsapp_app_secret; do
+    rodsms_api_key whatsapp_app_secret; do
     require_secret "$secret"
 done
 case "${EMAIL_PROVIDER:-brevo}" in
@@ -46,11 +46,8 @@ case "${EMAIL_PROVIDER:-brevo}" in
     mailjet) require_secret mailjet_api_key; require_secret mailjet_secret_key ;;
     *) fail "Unsupported EMAIL_PROVIDER: ${EMAIL_PROVIDER}" ;;
 esac
-if [[ "${SMS_PROVIDER:-africastalking}" != "africastalking" ]]; then
-    fail "SMS_PROVIDER must be africastalking in production (console is rejected)."
-fi
-if [[ "${AT_USERNAME}" == "sandbox" ]]; then
-    fail "AT_USERNAME must be the production Africa's Talking username, not 'sandbox'."
+if [[ "${SMS_PROVIDER:-rodsms}" != "rodsms" ]]; then
+    fail "SMS_PROVIDER must be rodsms in production (console is rejected)."
 fi
 case "$CORS_ALLOWED_ORIGINS" in
     *localhost*|*127.0.0.1*)

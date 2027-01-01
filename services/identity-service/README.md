@@ -166,7 +166,7 @@ These tools consume `GET http://localhost:8009/openapi.json`.
 This scaffold is project structure, tooling, and Docker only. The following
 feature work still needs implementation:
 
-- [ ] OTP send/verify endpoints (Twilio / Africa's Talking / Termii)
+- [ ] OTP send/verify endpoints (RodSMS)
 - [ ] Email/password registration and login
 - [x] JWT signing and verification (RS256)
 - [x] Password hashing (bcrypt)

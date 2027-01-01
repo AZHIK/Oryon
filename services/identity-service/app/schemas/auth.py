@@ -44,11 +44,11 @@ class UpdateProfileRequest(BaseModel):
     request are written, so saving a name never clears the identifier the
     account signs in with.
 
-    Changing ``email`` or ``phone`` is no longer applied directly: those
-    fields must match the current identifier (a no-op save) or the request is
-    rejected. Use the dedicated ``/users/me/email/change/*`` and
-    ``/users/me/phone/change/*`` flows, which prove control of the new
-    identifier before switching it (SEC-06).
+    An ``email`` or ``phone`` the account does not have yet is saved as
+    unverified: it cannot sign the user in until it is confirmed through
+    ``/users/me/{email,phone}/verify``. Replacing a *verified* identifier is
+    rejected here; use ``/users/me/{email,phone}/change/*``, which proves
+    control of the new one before switching (SEC-06).
     """
 
     full_name: str
@@ -74,6 +74,12 @@ class IdentifierChangeVerifyRequest(BaseModel):
     """Complete an email/phone change with the signed change token and OTP."""
 
     change_token: str = Field(min_length=20)
+    code: OTPCodeStr
+
+
+class IdentifierVerifyRequest(BaseModel):
+    """Confirm the caller's saved but unverified email/phone with its OTP."""
+
     code: OTPCodeStr
 
 

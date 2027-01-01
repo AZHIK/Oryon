@@ -553,6 +553,7 @@ class TestPasswordLogin:
                 full_name="Password User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -575,6 +576,7 @@ class TestPasswordLogin:
                 full_name="Password User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -606,6 +608,7 @@ class TestPasswordLogin:
                 user_category=UserCategory.BUSINESS_STAFF,
                 status=UserStatus.INVITED,
                 password_hash=None,
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -626,6 +629,7 @@ class TestPasswordLogin:
                 full_name="Deactivated User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
                 is_active=False,
             )
             db_session.add(user)
@@ -647,6 +651,7 @@ class TestPasswordLogin:
                 full_name="Suspended User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
                 status=UserStatus.SUSPENDED,
             )
             db_session.add(user)
@@ -668,6 +673,7 @@ class TestPasswordReset:
                 full_name="Reset User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password("OldPass1"),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -715,6 +721,7 @@ class TestRefreshToken:
                 full_name="Refresh User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -749,6 +756,7 @@ class TestRefreshToken:
                 full_name="Refresh Deactivated",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -791,6 +799,7 @@ class TestLogout:
                 full_name="Logout User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -828,12 +837,14 @@ class TestSessions:
                 full_name="User One",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             user2 = User(
                 phone=phone2,
                 full_name="User Two",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user1)
             db_session.add(user2)
@@ -879,12 +890,14 @@ class TestSessions:
                 full_name="User One",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             user2 = User(
                 phone=phone2,
                 full_name="User Two",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user1)
             db_session.add(user2)
@@ -928,6 +941,7 @@ class TestContextSwitch:
                 full_name="Switch User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -981,6 +995,7 @@ class TestStoreContextSwitch:
                 full_name="Store Switcher",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -1116,6 +1131,7 @@ class TestStoreContextSwitch:
                 full_name="Store Staffer",
                 user_category=UserCategory.BUSINESS_STORE_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(staffer)
 
@@ -1198,6 +1214,7 @@ class TestRateLimits:
                 full_name="Rate Limit User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -1229,12 +1246,14 @@ class TestRateLimits:
                 full_name="User One",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             user2 = User(
                 phone=phone2,
                 full_name="User Two",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user1)
             db_session.add(user2)
@@ -1318,6 +1337,7 @@ class TestRateLimits:
                 full_name="Reset Rate Limit User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -1346,6 +1366,7 @@ class TestRateLimits:
                 full_name="Refresh Rate Limit User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 

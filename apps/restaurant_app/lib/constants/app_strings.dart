@@ -365,7 +365,7 @@ abstract final class AppStrings {
   );
   static String get profilePhoneHelper => L10n.t(
     'profilePhoneHelper',
-    'Optional — lets you sign in by SMS as well',
+    'Optional — verify it later in Account to sign in by SMS',
   );
   static String get fullName => L10n.t('fullName', 'Full name');
   static String get nameExample => L10n.t('nameExample', 'Amina Hassan');
@@ -551,12 +551,6 @@ abstract final class AppStrings {
   );
   static String get cuisineExample =>
       L10n.t('cuisineExample', 'Italian, Swahili, Grill…');
-  static String get licenseDoc =>
-      L10n.t('licenseDoc', 'License / registration document');
-  static String get licenseDocHelper => L10n.t(
-    'licenseDocHelper',
-    'Optional — paste a link to where it\'s hosted',
-  );
   static String get urlExample => L10n.t('urlExample', 'https://…');
   static String get locationName => L10n.t('locationName', 'Location name');
   static String get locationNameHelper =>
@@ -3239,7 +3233,47 @@ abstract final class AppStrings {
   static String get phoneField3 => L10n.t('phoneField3', 'Phone');
   static String get identifierChangeNote => L10n.t(
     'identifierChangeNote',
-    'To change your email or phone, contact support.',
+    'To replace a verified email or phone, contact support.',
+  );
+  static String get identifierAdd => L10n.t(
+    'identifierAdd',
+    'Add',
+  );
+  static String get identifierAddBody => L10n.t(
+    'identifierAddBody',
+    'You can use it to sign in after you verify it.',
+  );
+  static String get identifierCodeInvalid => L10n.t(
+    'identifierCodeInvalid',
+    'Enter the 6-digit code',
+  );
+  static String get identifierCodeSentEmail => L10n.t(
+    'identifierCodeSentEmail',
+    'We sent a 6-digit code to your email.',
+  );
+  static String get identifierCodeSentPhone => L10n.t(
+    'identifierCodeSentPhone',
+    'We sent a 6-digit code to your phone by SMS.',
+  );
+  static String get identifierEdit => L10n.t(
+    'identifierEdit',
+    'Edit',
+  );
+  static String get identifierNotVerified => L10n.t(
+    'identifierNotVerified',
+    "Not verified. Can't be used to sign in yet.",
+  );
+  static String get identifierSave => L10n.t(
+    'identifierSave',
+    'Save',
+  );
+  static String get identifierVerified => L10n.t(
+    'identifierVerified',
+    'Verified',
+  );
+  static String get identifierVerify => L10n.t(
+    'identifierVerify',
+    'Verify',
   );
   static String get profilePhotoSheet =>
       L10n.t('profilePhotoSheet', 'Profile photo');

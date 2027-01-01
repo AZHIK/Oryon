@@ -12,6 +12,14 @@ from app.services.sms import get_sms_provider
 
 logger = structlog.get_logger(__name__)
 
+# Purposes whose code proves control of the exact phone/email it was sent to.
+_DESTINATION_BOUND_PURPOSES = {
+    VerificationCodePurpose.PHONE_VERIFICATION,
+    VerificationCodePurpose.EMAIL_VERIFICATION,
+    VerificationCodePurpose.PHONE_CHANGE,
+    VerificationCodePurpose.EMAIL_CHANGE,
+}
+
 
 async def generate_and_send_otp_sms(
     session: AsyncSession,
@@ -25,6 +33,7 @@ async def generate_and_send_otp_sms(
         user_id=user_id,
         purpose=purpose,
         delivery_type=VerificationCodeType.SMS,
+        destination=phone if purpose in _DESTINATION_BOUND_PURPOSES else None,
     )
 
     message = f"Your Oryon Foods verification code is: {raw_code}. It expires in 5 minutes."
@@ -69,6 +78,7 @@ async def generate_and_send_otp_email(
         user_id=user_id,
         purpose=purpose,
         delivery_type=VerificationCodeType.EMAIL,
+        destination=email if purpose in _DESTINATION_BOUND_PURPOSES else None,
     )
 
     expiry_minutes = settings.otp_expire_minutes

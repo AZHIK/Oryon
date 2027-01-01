@@ -645,6 +645,30 @@ class TestAssignStaff:
         ).one()
         assert ubr.business_role_id == UUID(role_id)
 
+    async def test_invite_does_not_attach_to_an_unverified_claim(
+        self, client: AsyncClient, db_session: AsyncSession
+    ) -> None:
+        """Typing someone's email into a profile must not catch their invite."""
+        email = f"claimed-{uuid4().hex[:8]}@example.com"
+        claimant = await _make_business_user(db_session, email=email)
+        claimant.is_phone_verified = True
+        db_session.add(claimant)
+        await db_session.commit()
+        owner = await _make_business_user(db_session)
+        biz = await _make_business(db_session, owner)
+        headers = {"Authorization": f"Bearer {_owner_token(owner, biz.id)}"}
+        role = await client.post(
+            f"/api/v1/businesses/{biz.id}/roles", json={"name": "Cashier"}, headers=headers
+        )
+
+        resp = await client.post(
+            f"/api/v1/businesses/{biz.id}/staff",
+            json={"business_role_id": role.json()["id"], "email": email},
+            headers=headers,
+        )
+        assert resp.status_code == 409
+        assert "not verified" in resp.json()["detail"]
+
     async def test_invite_by_unseen_email_creates_invited_user(
         self, client: AsyncClient, db_session: AsyncSession
     ) -> None:

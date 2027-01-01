@@ -47,7 +47,13 @@ from app.core.permission_codes import PermissionCode
 from app.core.rate_limit import RateLimitDependency, body_field_source
 from app.core.security import create_access_token, hash_password, verify_password
 from app.deps.auth import ensure_active_account, get_current_claims
-from app.models.auth import AuthEventType, AuthRiskLevel, RefreshToken, VerificationCodePurpose
+from app.models.auth import (
+    AuthEventType,
+    AuthRiskLevel,
+    RefreshToken,
+    VerificationCodePurpose,
+    VerificationCodeType,
+)
 from app.models.business import (
     BusinessRole,
     BusinessRolePermission,
@@ -77,6 +83,7 @@ from app.services.auth_risk_event_service import (
     rate_limit_with_risk_event,
     record_auth_risk_event,
 )
+from app.services.identifier_service import email_can_authenticate, phone_can_authenticate
 from app.services.login_attempt_service import record_login_attempt
 from app.services.otp_delivery_service import (
     generate_and_send_otp_email,
@@ -350,6 +357,7 @@ async def _consume_login_code(
     *,
     user: User,
     code: str,
+    delivery_type: VerificationCodeType,
     identifier: str,
     ip_address: str | None,
     user_agent: str | None,
@@ -371,6 +379,7 @@ async def _consume_login_code(
             user_id=user_id,
             purpose=VerificationCodePurpose.LOGIN,
             submitted_code=code,
+            delivery_type=delivery_type,
         )
     except OtpCodeInvalidError:
         await db.rollback()
@@ -551,6 +560,11 @@ async def request_otp(
         await db.commit()
     else:
         await db.commit()
+        if not phone_can_authenticate(user):
+            # Saved on an account but never verified there. Still answer 204
+            # so the endpoint does not reveal who has claimed the number.
+            logger.info("otp_request_unverified_phone", user_id=str(user.id))
+            return
 
     try:
         await generate_and_send_otp_sms(
@@ -582,7 +596,7 @@ async def verify_otp_endpoint(
     result = await db.exec(select(User).where(User.phone == body.phone))
     user = result.one_or_none()
 
-    if user is None:
+    if user is None or not phone_can_authenticate(user):
         await record_login_attempt(
             db,
             identifier=body.phone,
@@ -605,6 +619,7 @@ async def verify_otp_endpoint(
         db,
         user=user,
         code=body.code,
+        delivery_type=VerificationCodeType.SMS,
         identifier=body.phone,
         ip_address=ip_address,
         user_agent=user_agent,
@@ -663,6 +678,11 @@ async def request_email_otp(
     if user is not None and user.user_category == UserCategory.PLATFORM_STAFF:
         return
 
+    if user is not None and not email_can_authenticate(user):
+        # Same reasoning as the phone flow: unverified, so not a sign-in.
+        logger.info("otp_request_unverified_email", user_id=str(user.id))
+        return
+
     if user is None:
         user = User(
             phone=None,
@@ -713,7 +733,7 @@ async def verify_email_otp_endpoint(
     )
     user = result.one_or_none()
 
-    if user is None:
+    if user is None or not email_can_authenticate(user):
         await record_login_attempt(
             db,
             identifier=body.email,
@@ -736,6 +756,7 @@ async def verify_email_otp_endpoint(
         db,
         user=user,
         code=body.code,
+        delivery_type=VerificationCodeType.EMAIL,
         identifier=body.email,
         ip_address=ip_address,
         user_agent=user_agent,
@@ -823,6 +844,23 @@ async def login_password(
 
     ensure_active_account(user, detail="Invalid phone number or password")
 
+    # Checked after the password so it reveals nothing to someone guessing.
+    if not user.is_phone_verified:
+        await record_login_attempt(
+            db,
+            user_id=user.id,
+            identifier=body.phone,
+            success=False,
+            failure_reason="phone_not_verified",
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Verify your phone number first by signing in with an SMS code.",
+        )
+
     await record_login_attempt(
         db,
         user_id=user.id,
@@ -875,7 +913,7 @@ async def password_reset_request(
     result = await db.exec(select(User).where(User.phone == body.phone))
     user = result.one_or_none()
 
-    if user is None:
+    if user is None or not phone_can_authenticate(user):
         return
 
     await db.commit()
@@ -917,7 +955,7 @@ async def password_reset_confirm(
     result = await db.exec(select(User).where(User.phone == body.phone))
     user = result.one_or_none()
 
-    if user is None:
+    if user is None or not phone_can_authenticate(user):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired code",
@@ -947,6 +985,8 @@ async def password_reset_confirm(
         )
 
     user.password_hash = hash_password(body.new_password)
+    # The reset code was sent to this phone, so it is now proven.
+    user.is_phone_verified = True
     db.add(user)
     await db.flush()
     await db.commit()

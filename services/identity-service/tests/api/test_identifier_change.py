@@ -43,6 +43,7 @@ async def _make_user(
         user_category=UserCategory.BUSINESS_STAFF,
         status=UserStatus.ACTIVE,
         password_hash=hash_password(_PASSWORD) if with_password else None,
+        is_phone_verified=True,
     )
     db_session.add(user)
     await db_session.commit()
@@ -59,7 +60,7 @@ def captured_email_code(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
         session: AsyncSession,
         *,
         user_id,
-        email: str,  # noqa: ARG001 - signature must match the real sender
+        email: str,
         purpose: VerificationCodePurpose,
     ) -> str:
         code = await generate_and_store_otp(
@@ -67,6 +68,7 @@ def captured_email_code(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
             user_id=user_id,
             purpose=purpose,
             delivery_type=VerificationCodeType.EMAIL,
+            destination=email,
         )
         captured["code"] = code
         return code
@@ -83,7 +85,7 @@ def captured_sms_code(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
         session: AsyncSession,
         *,
         user_id,
-        phone: str,  # noqa: ARG001 - signature must match the real sender
+        phone: str,
         purpose: VerificationCodePurpose,
     ) -> str:
         code = await generate_and_store_otp(
@@ -91,6 +93,7 @@ def captured_sms_code(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
             user_id=user_id,
             purpose=purpose,
             delivery_type=VerificationCodeType.SMS,
+            destination=phone,
         )
         captured["code"] = code
         return code
@@ -288,6 +291,9 @@ async def test_change_request_rejects_taken_email(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     taken = await _make_user(db_session, email=f"taken-{uuid4().hex[:8]}@example.com")
+    taken.is_email_verified = True
+    db_session.add(taken)
+    await db_session.commit()
     user = await _make_user(db_session)
 
     resp = await client.post(

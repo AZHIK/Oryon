@@ -187,9 +187,8 @@ write_env() {
         printf 'SOCKET_PROXY_IMAGE=%s\n' "$SOCKET_PROXY_IMAGE"
         printf 'POSTGRES_IMAGE=%s\n' "$POSTGRES_IMAGE"
         printf 'REDIS_IMAGE=%s\n' "$REDIS_IMAGE"
-        printf '\nSMS_PROVIDER=africastalking\n'
-        printf 'AT_USERNAME=%s\n' "$AT_USERNAME"
-        printf 'AT_SENDER_ID=%s\n' "$AT_SENDER_ID"
+        printf '\nSMS_PROVIDER=rodsms\n'
+        printf 'RODSMS_SENDER_ID="%s"\n' "$RODSMS_SENDER_ID"
         printf '\nEMAIL_PROVIDER=%s\n' "$EMAIL_PROVIDER"
         printf 'BREVO_FROM_EMAIL=%s\n' "$BREVO_FROM_EMAIL"
         printf 'BREVO_FROM_NAME="%s"\n' "$(escape_double "$BREVO_FROM_NAME")"
@@ -275,13 +274,11 @@ IMAGE_TAG="$(ask "Image tag (sha-<full-git-sha>)" "$existing_tag")"
     || fail "IMAGE_TAG is not a valid tag: ${IMAGE_TAG}"
 case "$IMAGE_TAG" in *REPLACE*) fail "IMAGE_TAG still contains a placeholder" ;; esac
 
-AT_USERNAME="$(ask "Africa's Talking username" "$(env_value AT_USERNAME)")"
-[[ "$AT_USERNAME" != "sandbox" ]] \
-    || fail "AT_USERNAME must be the production username, not 'sandbox'"
-case "$AT_USERNAME" in *REPLACE*|*example.com*) fail "AT_USERNAME still contains a placeholder" ;; esac
-
-AT_SENDER_ID="$(ask_optional "SMS sender ID" "$(env_value AT_SENDER_ID)")"
-[[ -n "$AT_SENDER_ID" ]] || AT_SENDER_ID="ORYON"
+RODSMS_SENDER_ID="$(ask "RodSMS approved sender ID" "$(env_value RODSMS_SENDER_ID)")"
+case "$RODSMS_SENDER_ID" in *REPLACE*) fail "RODSMS_SENDER_ID still contains a placeholder" ;; esac
+sender_id_pattern='^[A-Za-z0-9 ]{1,11}$'
+[[ "$RODSMS_SENDER_ID" =~ $sender_id_pattern ]] \
+    || fail "RODSMS_SENDER_ID must be 1-11 letters, digits or spaces"
 
 existing_value="$(env_value EMAIL_PROVIDER)"
 EMAIL_PROVIDER="$(ask "Email provider (brevo/mailjet)" "${existing_value:-brevo}")"
@@ -333,7 +330,7 @@ printf '  CORS         %s\n' "$CORS_ALLOWED_ORIGINS"
 printf '  admin        %s\n' "$ADMIN_EMAIL"
 printf '  allowlist    %s\n' "$ADMIN_ALLOWLIST"
 printf '  images       %s/oryon-*:%s\n' "$IMAGE_REGISTRY" "$IMAGE_TAG"
-printf '  SMS          Africa'\''s Talking (%s)\n' "$AT_USERNAME"
+printf '  SMS          RodSMS (%s)\n' "$RODSMS_SENDER_ID"
 printf '  email        %s from %s\n' "$EMAIL_PROVIDER" "$BREVO_FROM_EMAIL"
 
 confirm=""
@@ -344,7 +341,7 @@ install -d -m 700 "$SECRETS_DIR"
 chown 0:0 "$SECRETS_DIR"
 
 printf '\nProvider credentials (input is hidden; Enter keeps an existing value)\n'
-ask_secret at_api_key "Africa's Talking API key" 1
+ask_secret rodsms_api_key "RodSMS API key" 1
 if [[ "$EMAIL_PROVIDER" == "brevo" ]]; then
     ask_secret brevo_api_key "Brevo API key" 1
 else

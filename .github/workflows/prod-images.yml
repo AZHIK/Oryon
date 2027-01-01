@@ -46,8 +46,7 @@ jobs:
           ADMIN_ALLOWLIST=127.0.0.1/32
           IMAGE_REGISTRY=ghcr.io/example
           IMAGE_TAG=sha-ci
-          AT_USERNAME=ci
-          AT_SENDER_ID=ORYON
+          RODSMS_SENDER_ID=ORYON
           BREVO_FROM_EMAIL=no-reply@ci.invalid
           ENV
           docker compose --env-file /tmp/deploy-ci.env \

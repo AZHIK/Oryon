@@ -16,6 +16,9 @@ abstract final class IdentityApiPaths {
   static const emailOtpVerify = '/auth/otp/email/verify';
   static const onboardingStatus = '/users/me/onboarding-status';
   static const updateMe = '/users/me';
+  static String requestVerification(String kind) =>
+      '/users/me/$kind/verify/request';
+  static String verifyIdentifier(String kind) => '/users/me/$kind/verify';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';
   static const switchContext = '/auth/context/switch';

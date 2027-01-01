@@ -37,6 +37,7 @@ class TestLoginAttemptsRecording:
                 full_name="Test User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -64,6 +65,7 @@ class TestLoginAttemptsRecording:
                 full_name="Test User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -145,6 +147,7 @@ class TestLoginAttemptsRecording:
                 user_category=UserCategory.PLATFORM_STAFF,
                 status=UserStatus.ACTIVE,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
                 is_email_verified=True,
             )
             db_session.add(user)
@@ -173,6 +176,7 @@ class TestLoginAttemptsRecording:
                 user_category=UserCategory.PLATFORM_STAFF,
                 status=UserStatus.ACTIVE,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
                 is_email_verified=True,
             )
             db_session.add(user)
@@ -203,6 +207,7 @@ class TestAuthRiskEventsRecording:
                 full_name="Rate Limit User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -241,6 +246,7 @@ class TestAuthRiskEventsRecording:
                 full_name="Replay User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -334,6 +340,7 @@ class TestAuthRiskEventsRecording:
                 full_name="Reset User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -365,6 +372,7 @@ class TestAuthRiskEventsRecording:
                 full_name="Test User",
                 user_category=UserCategory.BUSINESS_STAFF,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
             )
             db_session.add(user)
 
@@ -397,6 +405,7 @@ class TestAuthRiskEventsRecording:
                 user_category=UserCategory.PLATFORM_STAFF,
                 status=UserStatus.ACTIVE,
                 password_hash=hash_password(_TEST_PASSWORD),
+                is_phone_verified=True,
                 is_email_verified=True,
             )
             db_session.add(user)

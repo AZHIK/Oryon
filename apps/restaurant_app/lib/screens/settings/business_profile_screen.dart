@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_dtos.dart';
+import '../../constants/app_features.dart';
 import '../../constants/app_strings.dart';
 import '../../models/business_profile.dart';
 import '../../providers/business_api_provider.dart';
@@ -599,33 +600,35 @@ class _DetailsPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              FieldPair(
-                left: LabeledFormField(
-                  label: AppStrings.taxIdField,
-                  helper: AppStrings.taxIdHelper2,
-                  child: TextFormField(
-                    key: BusinessProfileKeys.taxId,
-                    controller: taxId,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: InputDecoration(
-                      hintText: AppStrings.optionalField,
+              if (AppFeatures.collectTaxAndRegistrationIds) ...[
+                FieldPair(
+                  left: LabeledFormField(
+                    label: AppStrings.taxIdField,
+                    helper: AppStrings.taxIdHelper2,
+                    child: TextFormField(
+                      key: BusinessProfileKeys.taxId,
+                      controller: taxId,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        hintText: AppStrings.optionalField,
+                      ),
+                    ),
+                  ),
+                  right: LabeledFormField(
+                    label: AppStrings.registrationField,
+                    helper: AppStrings.registrationHelper,
+                    child: TextFormField(
+                      key: BusinessProfileKeys.registrationNumber,
+                      controller: registrationNumber,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        hintText: AppStrings.optionalField,
+                      ),
                     ),
                   ),
                 ),
-                right: LabeledFormField(
-                  label: AppStrings.registrationField,
-                  helper: AppStrings.registrationHelper,
-                  child: TextFormField(
-                    key: BusinessProfileKeys.registrationNumber,
-                    controller: registrationNumber,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: InputDecoration(
-                      hintText: AppStrings.optionalField,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: Insets.lg),
+                const SizedBox(height: Insets.lg),
+              ],
               LabeledFormField(
                 label: AppStrings.licenseDocField,
                 helper: AppStrings.licenseDocHelper2,

@@ -90,18 +90,54 @@ class IdentityServiceApi {
     }
   }
 
-  /// PATCH /users/me - Set the caller's own name/email/phone (requires bearer token).
+  /// The signed-in user's own email/phone and whether each is verified. Uses
+  /// the stored session, which the Dio client attaches and refreshes.
+  Future<OnboardingStatusOutput> getMyIdentifiers() async {
+    try {
+      final response = await _dio.get(IdentityApiPaths.onboardingStatus);
+      return OnboardingStatusOutput.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+    } on DioException catch (e) {
+      throw AuthException.fromDio('Could not load your account', e);
+    }
+  }
+
+  /// POST /users/me/{email,phone}/verify/request - Send a code to the saved,
+  /// unverified email or phone.
+  Future<void> requestIdentifierVerification(IdentifierKind kind) async {
+    try {
+      await _dio.post(IdentityApiPaths.requestVerification(kind.name));
+    } on DioException catch (e) {
+      throw AuthException.fromDio('Could not send the code', e);
+    }
+  }
+
+  /// POST /users/me/{email,phone}/verify - Confirm it with that code.
+  Future<void> verifyIdentifier(IdentifierKind kind, String code) async {
+    try {
+      await _dio.post(
+        IdentityApiPaths.verifyIdentifier(kind.name),
+        data: {'code': code},
+      );
+    } on DioException catch (e) {
+      throw AuthException.fromDio('Could not verify', e);
+    }
+  }
+
+  /// PATCH /users/me - Set the caller's own name, and an email/phone that is
+  /// not verified yet. Without [bearerToken] the stored session is used.
   Future<UpdateProfileOutput> updateProfile({
     required UpdateProfileInput input,
-    required String bearerToken,
+    String? bearerToken,
   }) async {
     try {
       final response = await _dio.patch(
         IdentityApiPaths.updateMe,
         data: input.toJson(),
-        options: Options(
-          headers: {'Authorization': 'Bearer $bearerToken'},
-        ),
+        options: bearerToken == null
+            ? null
+            : Options(headers: {'Authorization': 'Bearer $bearerToken'}),
       );
       return UpdateProfileOutput.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {

@@ -476,7 +476,6 @@ class AuthNotifier extends Notifier<AuthContext> {
     String? taxId,
     String? registrationNumber,
     String? cuisineType,
-    String? licenseDocumentUrl,
   }) async {
     try {
       state = state.copyWith(state: AuthState.creatingBusiness);
@@ -495,7 +494,6 @@ class AuthNotifier extends Notifier<AuthContext> {
         taxId: taxId,
         registrationNumber: registrationNumber,
         cuisineType: cuisineType,
-        licenseDocumentUrl: licenseDocumentUrl,
       );
 
       String businessId;

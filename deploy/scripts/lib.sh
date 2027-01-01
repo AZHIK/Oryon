@@ -54,7 +54,7 @@ fix_secret_permissions() {
     _own_secret 10001 10001 0400 \
         identity_db_url identity_redis_url inventory_db_url pos_db_url \
         internal_service_token jwt_private.pem \
-        at_api_key brevo_api_key mailjet_api_key mailjet_secret_key \
+        rodsms_api_key brevo_api_key mailjet_api_key mailjet_secret_key \
         admin_password whatsapp_app_secret whatsapp_webhook_verify_token
 
     # Identity's public key is intentionally world-readable inside its own

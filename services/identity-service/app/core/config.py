@@ -21,7 +21,7 @@ class Settings(BaseSettings):
         # tool) must not take the whole service down.
         extra="ignore",
         # Docker secrets are read from /run/secrets when present. Filenames
-        # must match field names (db_url, redis_url, at_api_key, ...). This
+        # must match field names (db_url, redis_url, rodsms_api_key, ...). This
         # keeps credentials out of `docker inspect` and env files.
         secrets_dir="/run/secrets" if os.path.isdir("/run/secrets") else None,
     )
@@ -54,9 +54,6 @@ class Settings(BaseSettings):
     jwt_public_key: str | None = None
 
     # ── OTP ────────────────────────────────────
-    otp_provider: str = "twilio"
-    otp_api_key: str = ""
-    otp_sender_id: str = "Oryon Foods"
     otp_expire_minutes: int = 5
     otp_max_attempts: int = 5
 
@@ -64,12 +61,14 @@ class Settings(BaseSettings):
     session_ttl_minutes: int = 60
 
     # ── SMS ────────────────────────────────────
-    sms_provider: Literal["console", "africastalking"] = "console"
+    sms_provider: Literal["console", "rodsms"] = "console"
 
-    # ── Africa's Talking ────────────────────────
-    at_username: str = "sandbox"
-    at_api_key: str = ""
-    at_sender_id: str | None = None
+    # ── RodSMS (API v1) ────────────────────────
+    # The sender ID must be approved in the RodSMS dashboard before use.
+    rodsms_api_key: str = ""
+    rodsms_sender_id: str = ""
+    rodsms_api_url: str = "https://rodsms.com/api/v1/messages"
+    rodsms_timeout_seconds: int = 8  # per attempt
 
     # ── Email ──────────────────────────────────
     # console logs the full OTP email to stdout (see email_console_send in
@@ -193,11 +192,11 @@ class Settings(BaseSettings):
 
         if self.sms_provider == "console":
             errors.append("SMS_PROVIDER=console is not allowed in production")
-        if self.sms_provider == "africastalking":
-            if not self.at_api_key:
-                errors.append("AT_API_KEY is required when SMS_PROVIDER=africastalking")
-            if self.at_username in {"", "sandbox"}:
-                errors.append("AT_USERNAME must be the production username, not 'sandbox'")
+        if self.sms_provider == "rodsms":
+            if not self.rodsms_api_key:
+                errors.append("RODSMS_API_KEY is required when SMS_PROVIDER=rodsms")
+            if not self.rodsms_sender_id:
+                errors.append("RODSMS_SENDER_ID is required when SMS_PROVIDER=rodsms")
 
         if self.email_provider == "console":
             errors.append("EMAIL_PROVIDER=console is not allowed in production")

@@ -71,6 +71,9 @@ class TokenResponse {
   }
 }
 
+/// Something a user can sign in with once it is verified.
+enum IdentifierKind { email, phone }
+
 /// Response from GET /users/me/onboarding-status.
 class OnboardingStatusOutput {
   final bool needsOnboarding;
@@ -78,6 +81,9 @@ class OnboardingStatusOutput {
   final String? businessName;
   final String fullName;
   final String? email;
+  final String? phone;
+  final bool isEmailVerified;
+  final bool isPhoneVerified;
 
   OnboardingStatusOutput({
     required this.needsOnboarding,
@@ -85,7 +91,16 @@ class OnboardingStatusOutput {
     this.businessName,
     this.fullName = '',
     this.email,
+    this.phone,
+    this.isEmailVerified = false,
+    this.isPhoneVerified = false,
   });
+
+  String? valueOf(IdentifierKind kind) =>
+      kind == IdentifierKind.email ? email : phone;
+
+  bool isVerified(IdentifierKind kind) =>
+      kind == IdentifierKind.email ? isEmailVerified : isPhoneVerified;
 
   /// True when the account was created through the phone-first (OTP-only)
   /// path, which never asks for a name — /auth/register is the only path
@@ -99,6 +114,9 @@ class OnboardingStatusOutput {
       businessName: json['business_name'] as String?,
       fullName: json['full_name'] as String? ?? '',
       email: json['email'] as String?,
+      phone: json['phone'] as String?,
+      isEmailVerified: json['is_email_verified'] as bool? ?? false,
+      isPhoneVerified: json['is_phone_verified'] as bool? ?? false,
     );
   }
 }

@@ -33,6 +33,7 @@ from app.models.user import User, UserCategory, UserStatus
 from app.schemas.business_rbac import AssignStaffRequest, StaffMemberRead, StaffRoleSummary
 from app.schemas.store import StoreCreate, StoreRead, StoreUpdate
 from app.schemas.store_setting import StoreSettingRead, StoreSettingUpdate
+from app.services.identifier_service import email_can_authenticate, phone_can_authenticate
 from app.services.rbac_guard import (
     reject_protected_role,
     require_can_grant,
@@ -311,9 +312,19 @@ async def assign_store_staff(
         elif body.phone is not None:
             result = await db.exec(select(User).where(User.phone == body.phone))
             target_user = result.one_or_none()
+            if target_user is not None and not phone_can_authenticate(target_user):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This phone number is saved on an account but not verified yet",
+                )
         elif body.email is not None:
             result = await db.exec(select(User).where(User.email == body.email))
             target_user = result.one_or_none()
+            if target_user is not None and not email_can_authenticate(target_user):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This email is saved on an account but not verified yet",
+                )
         else:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,

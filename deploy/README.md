@@ -92,7 +92,7 @@ equivalent is to copy `.env.example` to `.env` and edit:
 - `IMAGE_REGISTRY`, `IMAGE_TAG` — an immutable CI-built tag
 - `TRAEFIK_IMAGE`, `POSTGRES_IMAGE`, `REDIS_IMAGE`, `SOCKET_PROXY_IMAGE` —
   infrastructure images; pin them to digests for a fully immutable stack
-- provider identity values (`AT_USERNAME`, `AT_SENDER_ID`, `BREVO_FROM_EMAIL`)
+- provider identity values (`RODSMS_SENDER_ID`, `BREVO_FROM_EMAIL`)
 - `ADMIN_EMAIL`, `ADMIN_FULL_NAME`
 - restic repository and credential file paths
 
@@ -127,7 +127,7 @@ restore, and smoke-test scripts must run as root so they can read the root-only
 If you did not use `configure.sh`, fill the provider secret files that apply:
 
 ```text
-secrets/at_api_key
+secrets/rodsms_api_key
 secrets/brevo_api_key             # or mailjet_api_key + mailjet_secret_key
 secrets/whatsapp_app_secret
 secrets/whatsapp_webhook_verify_token

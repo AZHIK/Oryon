@@ -145,7 +145,7 @@ Required values:
 - `IMAGE_REGISTRY`, `IMAGE_TAG` — an immutable CI-built tag
 - `TRAEFIK_IMAGE`, `POSTGRES_IMAGE`, `REDIS_IMAGE`, `SOCKET_PROXY_IMAGE` —
   infrastructure images; pin to digests in production
-- provider values (`SMS_PROVIDER`, `AT_USERNAME`, `AT_SENDER_ID`,
+- provider values (`SMS_PROVIDER`, `RODSMS_SENDER_ID`,
   `EMAIL_PROVIDER`, `BREVO_FROM_EMAIL`, `BREVO_FROM_NAME`)
 - `ADMIN_EMAIL`, `ADMIN_FULL_NAME`
 - restic repository and credential-file paths
@@ -178,7 +178,7 @@ Back up `secrets/` and the restic password offline before going live.
 If you did not use `configure.sh`, fill the provider files that apply:
 
 ```text
-secrets/at_api_key
+secrets/rodsms_api_key
 secrets/brevo_api_key             # or mailjet_api_key + mailjet_secret_key
 secrets/whatsapp_app_secret       # required; webhooks fail closed without it
 secrets/whatsapp_webhook_verify_token

@@ -75,6 +75,9 @@ class TestOnboardingStatus:
             "business_name": None,
             "full_name": user.full_name,
             "email": user.email,
+            "phone": user.phone,
+            "is_email_verified": user.is_email_verified,
+            "is_phone_verified": user.is_phone_verified,
         }
 
     async def test_needs_onboarding_false_after_role_assigned(
@@ -103,6 +106,9 @@ class TestOnboardingStatus:
             "business_name": biz.name,
             "full_name": staff.full_name,
             "email": staff.email,
+            "phone": staff.phone,
+            "is_email_verified": staff.is_email_verified,
+            "is_phone_verified": staff.is_phone_verified,
         }
 
     async def test_needs_onboarding_false_after_invite_end_to_end(
@@ -141,6 +147,9 @@ class TestOnboardingStatus:
             "business_name": biz.name,
             "full_name": invited.full_name,
             "email": invited.email,
+            "phone": invited.phone,
+            "is_email_verified": invited.is_email_verified,
+            "is_phone_verified": invited.is_phone_verified,
         }
 
 
@@ -159,7 +168,8 @@ class TestUpdateProfile:
             headers={"Authorization": f"Bearer {_token(user)}"},
         )
         assert resp.status_code == 200
-        assert resp.json() == {"full_name": "Jane Doe", "email": "jane@example.com"}
+        assert resp.json()["full_name"] == "Jane Doe"
+        assert resp.json()["email"] == "jane@example.com"
 
         status_resp = await client.get(
             "/api/v1/users/me/onboarding-status",
@@ -168,11 +178,15 @@ class TestUpdateProfile:
         assert status_resp.json()["full_name"] == "Jane Doe"
         assert status_resp.json()["email"] == "jane@example.com"
 
-    async def test_changing_email_requires_verification(
+    async def test_changing_a_verified_email_requires_verification(
         self, client: AsyncClient, db_session: AsyncSession
     ) -> None:
         user = await _make_user(db_session)
-        original_email = user.email
+        user.email = "jane@example.com"
+        user.is_email_verified = True
+        user.is_phone_verified = True
+        db_session.add(user)
+        await db_session.commit()
 
         resp = await client.patch(
             "/api/v1/users/me",
@@ -183,9 +197,9 @@ class TestUpdateProfile:
         assert "requires verification" in resp.json()["detail"]
 
         await db_session.refresh(user)
-        assert user.email == original_email
+        assert user.email == "jane@example.com"
 
-    async def test_email_only_user_cannot_add_a_phone_without_verification(
+    async def test_email_only_user_can_add_an_unverified_phone(
         self, client: AsyncClient, db_session: AsyncSession
     ) -> None:
         user = User(
@@ -194,6 +208,7 @@ class TestUpdateProfile:
             full_name="",
             user_category=UserCategory.BUSINESS_STAFF,
             status=UserStatus.ACTIVE,
+            is_email_verified=True,
         )
         db_session.add(user)
         await db_session.commit()
@@ -205,15 +220,12 @@ class TestUpdateProfile:
             json={"full_name": "Email Signup", "phone": phone},
             headers={"Authorization": f"Bearer {_token(user)}"},
         )
-        assert resp.status_code == 400
-        assert "requires verification" in resp.json()["detail"]
+        assert resp.status_code == 200
+        assert resp.json()["phone"] == phone
+        assert resp.json()["is_phone_verified"] is False
+        assert resp.json()["is_email_verified"] is True
 
-        await db_session.refresh(user)
-        assert user.phone is None
-        # The email identifier is untouched.
-        assert user.email is not None
-
-    async def test_adding_a_taken_phone_still_requires_verification(
+    async def test_adding_a_taken_phone_is_rejected(
         self, client: AsyncClient, db_session: AsyncSession
     ) -> None:
         taken_phone = _valid_phone()
@@ -235,8 +247,8 @@ class TestUpdateProfile:
             json={"full_name": "Email Signup", "phone": taken_phone},
             headers={"Authorization": f"Bearer {_token(user)}"},
         )
-        assert resp.status_code == 400
-        assert "requires verification" in resp.json()["detail"]
+        assert resp.status_code == 409
+        assert "already registered" in resp.json()["detail"]
 
     async def test_omitted_email_keeps_the_existing_address(
         self, client: AsyncClient, db_session: AsyncSession
@@ -261,12 +273,13 @@ class TestUpdateProfile:
             headers={"Authorization": f"Bearer {_token(user)}"},
         )
         assert resp.status_code == 200
-        assert resp.json() == {"full_name": "Email Signup", "email": original_email}
+        assert resp.json()["full_name"] == "Email Signup"
+        assert resp.json()["email"] == original_email
 
         await db_session.refresh(user)
         assert user.email == original_email
 
-    async def test_duplicate_email_change_still_requires_verification(
+    async def test_adding_a_taken_email_is_rejected(
         self, client: AsyncClient, db_session: AsyncSession
     ) -> None:
         taken = await _make_user(db_session)
@@ -280,8 +293,8 @@ class TestUpdateProfile:
             json={"full_name": "Someone", "email": "taken@example.com"},
             headers={"Authorization": f"Bearer {_token(user)}"},
         )
-        assert resp.status_code == 400
-        assert "requires verification" in resp.json()["detail"]
+        assert resp.status_code == 409
+        assert "already registered" in resp.json()["detail"]
 
     async def test_unauthenticated_returns_401(self, client: AsyncClient) -> None:
         resp = await client.patch(

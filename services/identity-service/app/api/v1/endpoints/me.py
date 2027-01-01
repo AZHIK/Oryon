@@ -23,6 +23,7 @@ from app.core.exceptions import (
     InvalidTokenError,
     OtpAttemptsExhaustedError,
     OtpCodeInvalidError,
+    OtpDeliveryError,
 )
 from app.core.rate_limit import RateLimitDependency, body_field_source
 from app.core.security import (
@@ -31,14 +32,21 @@ from app.core.security import (
     verify_password,
 )
 from app.deps.auth import get_current_user
-from app.models.auth import VerificationCodePurpose
+from app.models.auth import VerificationCodePurpose, VerificationCodeType
 from app.models.business import UserBusinessRole
 from app.models.user import User
 from app.schemas.auth import (
     EmailChangeRequest,
     IdentifierChangeVerifyRequest,
+    IdentifierVerifyRequest,
     PhoneChangeRequest,
     UpdateProfileRequest,
+)
+from app.services.identifier_service import (
+    claim_email,
+    claim_phone,
+    email_can_authenticate,
+    phone_can_authenticate,
 )
 from app.services.otp_delivery_service import (
     generate_and_send_otp_email,
@@ -48,6 +56,15 @@ from app.services.otp_service import verify_otp
 from app.services.session_service import revoke_all_sessions_for_user
 
 router = APIRouter(prefix="/api/v1/users", tags=["User Self-Service"])
+
+
+def _identifier_fields(user: User) -> dict[str, str | bool | None]:
+    return {
+        "email": user.email,
+        "phone": user.phone,
+        "is_email_verified": user.is_email_verified,
+        "is_phone_verified": user.is_phone_verified,
+    }
 
 
 @router.get("/me/onboarding-status")
@@ -84,7 +101,7 @@ async def get_onboarding_status(
     first = result.one_or_none()
     base: dict[str, str | bool | None] = {
         "full_name": user.full_name,
-        "email": user.email,
+        **_identifier_fields(user),
     }
     if first is None:
         # No business-level role — store staff are assigned via
@@ -120,38 +137,245 @@ async def update_profile(
     body: UpdateProfileRequest,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_async_session),
-) -> dict[str, str | None]:
-    """Update the caller's own full name.
+) -> dict[str, str | bool | None]:
+    """Update the caller's name, and save an email/phone they do not have yet.
 
-    ``email`` and ``phone`` may be sent only when they match the current
-    identifier (the client saves the whole form, including unchanged fields).
-    Changing either identifier requires proof of control of the new value via
-    ``/users/me/email/change/*`` or ``/users/me/phone/change/*`` (SEC-06).
+    A new ``email`` or ``phone`` is stored unverified. It is contact
+    information only until ``/users/me/{email,phone}/verify`` confirms it, and
+    can be corrected here until then. A verified identifier can only be
+    replaced via ``/users/me/{email,phone}/change/*`` (SEC-06).
     """
-    if "email" in body.model_fields_set and body.email != user.email:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=(
-                "Changing your email requires verification. "
-                "Use POST /api/v1/users/me/email/change/request."
-            ),
-        )
+    # An omitted or null field means "leave it alone", never "clear it".
+    if body.email is not None and body.email != user.email:
+        # Replacing an address needs the phone to be the proven identifier;
+        # otherwise the email is the only way into the account.
+        if user.is_email_verified or (user.email is not None and not user.is_phone_verified):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Changing your email requires verification. "
+                    "Use POST /api/v1/users/me/email/change/request."
+                ),
+            )
+        if not await claim_email(db, user=user, email=body.email):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email already registered",
+            )
+        user.email = body.email
 
-    if "phone" in body.model_fields_set and body.phone != user.phone:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=(
-                "Changing your phone number requires verification. "
-                "Use POST /api/v1/users/me/phone/change/request."
-            ),
-        )
+    if body.phone is not None and body.phone != user.phone:
+        if user.is_phone_verified or (user.phone is not None and not user.is_email_verified):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Changing your phone number requires verification. "
+                    "Use POST /api/v1/users/me/phone/change/request."
+                ),
+            )
+        if not await claim_phone(db, user=user, phone=body.phone):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Phone number already registered",
+            )
+        user.phone = body.phone
 
     user.full_name = body.full_name
     db.add(user)
-    await db.flush()
     await db.commit()
+    await db.refresh(user)
 
-    return {"full_name": user.full_name, "email": user.email}
+    return {"full_name": user.full_name, **_identifier_fields(user)}
+
+
+# ── Verify a saved email/phone so it can be used to sign in ───────────────
+
+
+async def _check_verification_code(
+    db: AsyncSession,
+    *,
+    user: User,
+    purpose: VerificationCodePurpose,
+    delivery_type: VerificationCodeType,
+    destination: str,
+    code: str,
+) -> None:
+    # verify_otp() owns its own transaction; end the one the auth
+    # dependency's user load opened.
+    user_id = user.id
+    await db.commit()
+    try:
+        valid = await verify_otp(
+            db,
+            user_id=user_id,
+            purpose=purpose,
+            submitted_code=code,
+            delivery_type=delivery_type,
+            destination=destination,
+        )
+    except (OtpCodeInvalidError, OtpAttemptsExhaustedError):
+        valid = False
+    if not valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired verification code",
+        )
+
+
+def _unverified_email(user: User) -> str:
+    if user.email is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Add an email address first")
+    if user.is_email_verified:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Your email is already verified")
+    return user.email
+
+
+def _unverified_phone(user: User) -> str:
+    if user.phone is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Add a phone number first")
+    if user.is_phone_verified:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Your phone number is already verified")
+    return user.phone
+
+
+@router.post(
+    "/me/email/verify/request",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[
+        Depends(
+            RateLimitDependency(
+                "email_verify_request_ip",
+                RATE_LIMIT_OTP_REQUEST_EMAIL_IP_LIMIT,
+                RATE_LIMIT_OTP_REQUEST_EMAIL_IP_WINDOW,
+                "ip",
+            )
+        )
+    ],
+)
+async def request_email_verification(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_async_session),
+) -> None:
+    """Send a code to the caller's saved, unverified email."""
+    email = _unverified_email(user)
+    user_id = user.id
+    await db.commit()
+    try:
+        await generate_and_send_otp_email(
+            db,
+            user_id=user_id,
+            email=email,
+            purpose=VerificationCodePurpose.EMAIL_VERIFICATION,
+        )
+    except OtpDeliveryError:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "We could not send the code. Please try again shortly.",
+        ) from None
+
+
+@router.post(
+    "/me/email/verify",
+    dependencies=[
+        Depends(
+            RateLimitDependency(
+                "email_verify_ip",
+                RATE_LIMIT_OTP_REQUEST_EMAIL_IP_LIMIT,
+                RATE_LIMIT_OTP_REQUEST_EMAIL_IP_WINDOW,
+                "ip",
+            )
+        )
+    ],
+)
+async def verify_email(
+    body: IdentifierVerifyRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_async_session),
+) -> dict[str, str | bool | None]:
+    """Mark the caller's saved email verified, enabling it for sign-in."""
+    await _check_verification_code(
+        db,
+        user=user,
+        purpose=VerificationCodePurpose.EMAIL_VERIFICATION,
+        delivery_type=VerificationCodeType.EMAIL,
+        destination=_unverified_email(user),
+        code=body.code,
+    )
+    user.is_email_verified = True
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return _identifier_fields(user)
+
+
+@router.post(
+    "/me/phone/verify/request",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[
+        Depends(
+            RateLimitDependency(
+                "phone_verify_request_ip",
+                RATE_LIMIT_OTP_REQUEST_IP_LIMIT,
+                RATE_LIMIT_OTP_REQUEST_IP_WINDOW,
+                "ip",
+            )
+        )
+    ],
+)
+async def request_phone_verification(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_async_session),
+) -> None:
+    """Send a code to the caller's saved, unverified phone number."""
+    phone = _unverified_phone(user)
+    user_id = user.id
+    await db.commit()
+    try:
+        await generate_and_send_otp_sms(
+            db,
+            user_id=user_id,
+            phone=phone,
+            purpose=VerificationCodePurpose.PHONE_VERIFICATION,
+        )
+    except OtpDeliveryError:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "We could not send the code. Please try again shortly.",
+        ) from None
+
+
+@router.post(
+    "/me/phone/verify",
+    dependencies=[
+        Depends(
+            RateLimitDependency(
+                "phone_verify_ip",
+                RATE_LIMIT_OTP_REQUEST_IP_LIMIT,
+                RATE_LIMIT_OTP_REQUEST_IP_WINDOW,
+                "ip",
+            )
+        )
+    ],
+)
+async def verify_phone(
+    body: IdentifierVerifyRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_async_session),
+) -> dict[str, str | bool | None]:
+    """Mark the caller's saved phone verified, enabling it for sign-in."""
+    await _check_verification_code(
+        db,
+        user=user,
+        purpose=VerificationCodePurpose.PHONE_VERIFICATION,
+        delivery_type=VerificationCodeType.SMS,
+        destination=_unverified_phone(user),
+        code=body.code,
+    )
+    user.is_phone_verified = True
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return _identifier_fields(user)
 
 
 # ── Identifier change: prove control of the new email/phone ───────────────
@@ -216,6 +440,7 @@ async def _consume_identifier_change(
             user_id=user.id,
             purpose=purpose,
             submitted_code=code,
+            destination=str(payload["new_value"]),
         )
     except (OtpCodeInvalidError, OtpAttemptsExhaustedError):
         raise HTTPException(
@@ -270,7 +495,8 @@ async def request_email_change(
         )
 
     existing = await db.exec(select(User).where(User.email == new_email, User.id != user.id))
-    if existing.one_or_none():
+    other = existing.one_or_none()
+    if other is not None and email_can_authenticate(other):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Email already registered",
@@ -319,8 +545,7 @@ async def verify_email_change(
         code=body.code,
     )
 
-    existing = await db.exec(select(User).where(User.email == new_email, User.id != user.id))
-    if existing.one_or_none():
+    if not await claim_email(db, user=user, email=new_email):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Email already registered",
@@ -373,7 +598,8 @@ async def request_phone_change(
         )
 
     existing = await db.exec(select(User).where(User.phone == new_phone, User.id != user.id))
-    if existing.one_or_none():
+    other = existing.one_or_none()
+    if other is not None and phone_can_authenticate(other):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Phone number already registered",
@@ -422,8 +648,7 @@ async def verify_phone_change(
         code=body.code,
     )
 
-    existing = await db.exec(select(User).where(User.phone == new_phone, User.id != user.id))
-    if existing.one_or_none():
+    if not await claim_phone(db, user=user, phone=new_phone):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Phone number already registered",
