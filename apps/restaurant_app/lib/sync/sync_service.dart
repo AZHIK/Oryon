@@ -13,6 +13,7 @@ import 'package:drift/drift.dart';
 import '../constants/app_limits.dart';
 import '../database/app_database.dart';
 import 'pos_sync_api.dart';
+import 'refund_sync_service.dart';
 import 'sync_dtos.dart';
 import 'sync_tick.dart';
 
@@ -22,6 +23,9 @@ class SyncService {
 
   final AppDatabase _db;
   final PosSyncApi _api;
+
+  /// Refunds waiting for their sale; sent after the sales in every sync.
+  final RefundSyncService? _refunds;
 
   /// In-isolate reentrancy guard.
   Future<void>? _inFlight;
@@ -38,6 +42,7 @@ class SyncService {
   SyncService({
     required this._db,
     required this._api,
+    this._refunds,
   });
 
   /// Returns pending sales in sync order (created first).
@@ -70,9 +75,32 @@ class SyncService {
     });
   }
 
+  /// Rows are marked 'syncing' while being sent. If the app closes in that
+  /// moment nothing would ever pick them up again, so the first sync of each
+  /// launch puts them back. Resending is safe: the server ignores duplicates.
+  Future<void> _recoverInterrupted() async {
+    if (_recovered) return;
+    await (_db.update(_db.pendingSales)
+          ..where((row) => row.syncStatus.equals('syncing')))
+        .write(const PendingSalesCompanion(syncStatus: Value('pending')));
+    _recovered = true;
+  }
+
+  bool _recovered = false;
+
   Future<void> _doSync() async {
     lastSyncError = null;
+    await _recoverInterrupted();
+    await _drainSales();
 
+    final refunds = _refunds;
+    if (refunds != null) {
+      await refunds.drain();
+      lastSyncError ??= refunds.lastError;
+    }
+  }
+
+  Future<void> _drainSales() async {
     while (true) {
       // Claim the next batch in a transaction.
       final claimed = await _claimBatch();
@@ -105,6 +133,7 @@ class SyncService {
           customerId: row.customerId,
           occurredAt: row.occurredAt,
           deviceSequence: row.deviceSequence,
+          orderNumber: row.localOrderId,
           voidOrRefundReason: row.voidOrRefundReason,
         ));
       }

@@ -523,7 +523,11 @@ class AuthNotifier extends Notifier<AuthContext> {
       state = state.copyWith(selectedBusinessId: businessId);
 
       // Now switch context and lock to this business.
-      await _switchContextAndLock(businessId, accessToken);
+      await _switchContextAndLock(
+        businessId,
+        accessToken,
+        businessName: effectiveBusinessName,
+      );
 
       // The owner's PIN (and LocalUserProfiles row) was already set before
       // reaching onboarding, so their role/business can be cached now,
@@ -566,10 +570,14 @@ class AuthNotifier extends Notifier<AuthContext> {
   }
 
   /// Step 4: Switch context to business and lock device.
+  ///
+  /// [businessName] is for a business created a moment ago, which the
+  /// onboarding status loaded before it cannot know about.
   Future<void> _switchContextAndLock(
     String businessId,
-    String accessToken,
-  ) async {
+    String accessToken, {
+    String? businessName,
+  }) async {
     try {
       state = state.copyWith(state: AuthState.switchingContext);
 
@@ -595,11 +603,12 @@ class AuthNotifier extends Notifier<AuthContext> {
           : stores.firstWhere((s) => s.isPrimary, orElse: () => stores.first);
 
       if (primaryStore != null) {
-        final businessName = state.onboardingStatus?.businessName ?? 'Restaurant';
+        final deviceBusinessName =
+            businessName ?? state.onboardingStatus?.businessName ?? 'Restaurant';
         await _profileRepo.reprovisionDevice(
           businessId: businessId,
           businessLocationId: primaryStore.id,
-          businessName: businessName,
+          businessName: deviceBusinessName,
         );
       }
 

@@ -528,7 +528,7 @@ class _Actions extends ConsumerWidget {
         ),
         PopupMenuButton<FulfillmentStatus>(
           onSelected: (value) {
-            ref.read(ordersProvider.notifier).setFulfillmentStatus(order.id, value);
+            ref.read(ordersProvider.notifier).setFulfillmentStatus(order.ref, value);
             Toast.success(AppStrings.statusChanged(value.label));
           },
           itemBuilder: (context) => FulfillmentStatus.values
@@ -560,9 +560,7 @@ class _Actions extends ConsumerWidget {
     );
 
     if (reason == null || !context.mounted) return;
-    await ref.read(ordersProvider.notifier).refund(order.id, reason: reason);
-    if (!context.mounted) return;
-    Toast.success(AppStrings.orderRefunded2(order.id));
+    await refundWithFeedback(ref, order, reason: reason);
   }
 }
 

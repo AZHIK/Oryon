@@ -16,6 +16,7 @@ import '../models/order.dart';
 import '../models/other_income.dart';
 import '../models/table_query.dart';
 import '../sync/finance_entry_mapper.dart';
+import '../utils/date_range.dart';
 import 'database_providers.dart';
 import 'finance_api_provider.dart';
 import 'other_expenses_provider.dart' show FinanceOfflineMutationException;
@@ -334,9 +335,7 @@ class OtherIncomeFilters {
     if (payments.isNotEmpty && !payments.contains(income.paymentType)) {
       return false;
     }
-    if (dateRange != null &&
-        (income.date.isBefore(dateRange!.start) ||
-            income.date.isAfter(dateRange!.end))) {
+    if (dateRange != null && !isWithinDays(dateRange!, income.date)) {
       return false;
     }
     return true;

@@ -131,7 +131,7 @@ class _AssignCourierDialog extends ConsumerWidget {
                   child: InkWell(
                     onTap: () {
                       ref.read(ordersProvider.notifier).setOrderCourier(
-                            order.id,
+                            order.ref,
                             courier.id,
                           );
                       Navigator.of(context).pop();

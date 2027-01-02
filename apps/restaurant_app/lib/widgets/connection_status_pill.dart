@@ -247,6 +247,8 @@ class _SyncStatusSheet extends ConsumerWidget {
             ),
           areaRow('Sales', outbox.pendingSales),
           areaRow('Customers', outbox.pendingCustomers),
+          if (outbox.pendingRefunds > 0)
+            areaRow('Refunds', outbox.pendingRefunds),
           areaRow('Expenses', outbox.pendingExpenses),
           areaRow('Incomes', outbox.pendingIncomes),
           if (!outbox.hasPending)

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Receipt – Oryon</title>
+<!--
+  Opened by the QR code on printed receipts. The receipt itself is in the part
+  of the link after "#", which browsers never send to the server. The app
+  writes the fields in thermalReceiptQrPayload (thermal_receipt.dart); change
+  both together. Values are only ever set as text, never as HTML.
+-->
+<style>
+  :root { color-scheme: light dark; --app:#eff4f2; --card:#fff; --ink:#202927; --muted:#56615e; --line:#d9e3df; --accent:#0b6b57; }
+  @media (prefers-color-scheme: dark) { :root { --app:#0c1211; --card:#121a18; --ink:#eaf3f0; --muted:#a7b8b3; --line:#26332f; --accent:#7fe0c2; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px 40px; background:var(--app); color:var(--ink); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  main { max-width:420px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px 20px; }
+  header { text-align:center; }
+  h1 { font-size:1.4rem; line-height:1.2; margin:0; overflow-wrap:anywhere; }
+  header p { margin:4px 0 0; color:var(--muted); overflow-wrap:anywhere; }
+  header .branch { color:var(--ink); font-weight:600; }
+  .total { text-align:center; margin:20px 0 4px; font-size:2rem; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .when { text-align:center; color:var(--muted); margin:0; }
+  section { border-top:1px solid var(--line); margin-top:18px; padding-top:14px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:4px 0; }
+  .row span:first-child { min-width:0; overflow-wrap:anywhere; }
+  .row span:last-child { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .row small { display:block; color:var(--muted); }
+  .quiet span:first-child { color:var(--muted); }
+  .strong { font-weight:700; }
+  footer { max-width:420px; margin:16px auto 0; text-align:center; color:var(--muted); font-size:.85rem; }
+  footer a { color:var(--accent); }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div id="receipt" hidden>
+    <header><h1 id="name"></h1><p class="branch" id="branch"></p><p id="address"></p><p id="phone"></p></header>
+    <p class="total" id="total"></p>
+    <p class="when" id="when"></p>
+    <section id="items"></section>
+    <section id="totals"></section>
+    <section id="details"></section>
+  </div>
+  <header id="problem"><h1>Receipt not found</h1><p>Scan the QR code on your paper receipt again.</p></header>
+</main>
+<footer>A copy of what is printed on the paper receipt. It is not proof of payment.<br><a href="/">oryonfoods.com</a></footer>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function put(id, text) { $(id).textContent = text; $(id).hidden = !text; }
+  function row(parent, label, value, note, className) {
+    var line = document.createElement('div'), left = document.createElement('span'), right = document.createElement('span');
+    line.className = 'row ' + (className || '');
+    left.textContent = label; right.textContent = value;
+    if (note) { var small = document.createElement('small'); small.textContent = note; left.appendChild(small); }
+    line.appendChild(left); line.appendChild(right); $(parent).appendChild(line);
+  }
+  function show() {
+    ['items', 'totals', 'details'].forEach(function (id) { $(id).textContent = ''; });
+    var ok = false;
+    try { ok = render(); } catch (e) { /* damaged link: the message stays */ }
+    $('receipt').hidden = !ok; $('problem').hidden = ok;
+  }
+  function render() {
+    var f = location.hash.slice(1).split('~').map(function (part) {
+      return decodeURIComponent(part.replace(/\+/g, ' '));
+    });
+    if (f[0] !== '1' || f.length < 16 || !/^\d{12}$/.test(f[7]) || f[13] === '' || isNaN(f[13])) return false;
+    var money = function (n) {
+      n = Number(n);
+      return f[9] + ' ' + n.toLocaleString('en', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    };
+    var d = f[7], at = new Date(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6, 8), +d.slice(8, 10), +d.slice(10));
+    put('name', f[1]); put('branch', f[2]); put('address', f[3]); put('phone', f[4]);
+    put('total', money(f[13]));
+    put('when', at.toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }));
+    for (var i = 16; i + 2 < f.length; i += 3) row('items', f[i], money(f[i + 1] * f[i + 2]), f[i + 1] + ' × ' + money(f[i + 2]));
+    if (f.length === 16) row('items', f[15] + ' items', '', 'The full list is on the paper receipt.');
+    row('totals', 'Subtotal', money(f[10]), '', 'quiet');
+    if (+f[11]) row('totals', 'Discount', '-' + money(f[11]), '', 'quiet');
+    if (+f[12]) row('totals', 'Tax', money(f[12]), '', 'quiet');
+    row('totals', 'Total', money(f[13]), '', 'strong');
+    row('details', 'Paid by', f[8], '', 'quiet');
+    if (f[14]) { row('details', 'Tendered', money(f[14]), '', 'quiet'); row('details', 'Change', money(Math.max(0, f[14] - f[13])), '', 'quiet'); }
+    row('details', 'Receipt', f[5], '', 'quiet'); row('details', 'Order', f[6], '', 'quiet');
+    return true;
+  }
+  window.addEventListener('hashchange', show); show();
+})();
+</script>
+</body>
+</html>

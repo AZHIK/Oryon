@@ -43,6 +43,18 @@ class LocalProfileRepository {
         );
   }
 
+  /// Stores this device's own id, or the order letter the server gave it.
+  Future<void> saveTill({required String tillId, String? orderLetter}) {
+    return (_db.update(
+      _db.deviceConfig,
+    )..where((row) => row.id.equals(0))).write(
+      DeviceConfigCompanion(
+        tillId: Value(tillId),
+        orderLetter: Value(orderLetter),
+      ),
+    );
+  }
+
   /// Provisions like [provisionDevice], but when the device is already locked
   /// to a DIFFERENT business, wipes all local data first: one terminal
   /// serves exactly one business, so the old business's profiles, caches
@@ -179,8 +191,8 @@ class LocalProfileRepository {
       // off profiles, but explicit ordering keeps this robust even if the
       // pragma is ever off).
       await _db.delete(_db.pendingSaleLineItems).go();
-      await _db.delete(_db.pendingSales).go();
       await _db.delete(_db.pendingVoidsRefunds).go();
+      await _db.delete(_db.pendingSales).go();
       await _db.delete(_db.cachedSaleLineItems).go();
       await _db.delete(_db.cachedSales).go();
       await _db.delete(_db.customerEntries).go();

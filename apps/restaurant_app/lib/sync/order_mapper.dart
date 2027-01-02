@@ -12,6 +12,7 @@ import 'package:decimal/decimal.dart';
 
 import '../database/app_database.dart';
 import '../models/order.dart';
+import '../utils/order_number.dart';
 
 double _toDouble(Decimal value) => double.parse(value.toString());
 
@@ -71,10 +72,9 @@ PaymentType paymentMethodFromBackend(String method) => switch (method) {
 /// keeps the exact same human-readable id across the whole "place it,
 /// prepend it locally, sync it, reload it from cache" lifecycle, rather than
 /// silently swapping identity to the backend's UUID the moment a background
-/// refresh reloads state from `CachedSales`. A sale synced from a different
-/// device has no such row on this one — it falls back to `clientSaleId`
-/// itself, which is not a pretty ticket number, but that sale was never
-/// rung up on this till in the first place.
+/// refresh reloads state from `CachedSales`. The server's `orderNumber` comes
+/// first, so every device shows the same one; a sale from another device that
+/// was sent before numbers were gets a short code ([shortOrderCode]).
 ///
 /// [local] is that same outbox row, and restores what the backend does not
 /// store (cash tendered, server, table, order type, exact payment type), so a
@@ -119,8 +119,10 @@ Order orderFromCachedRow({
   final taxableAmount = subtotal - discountAmount;
 
   return Order(
-    id: localOrderId ?? sale.clientSaleId,
+    id:
+        sale.orderNumber ?? localOrderId ?? shortOrderCode(sale.clientSaleId),
     serverSaleId: sale.id,
+    clientSaleId: sale.clientSaleId,
     lines: orderLines,
     placedAt: sale.occurredAt,
     paymentType:
@@ -136,6 +138,51 @@ Order orderFromCachedRow({
     status: orderStatusFromBackend(sale.status),
     taxRate: taxableAmount > 0 ? taxAmount / taxableAmount : 0,
     discountRate: subtotal > 0 ? discountAmount / subtotal : 0,
+    customerId: sale.customerId,
+  );
+}
+
+/// Maps a sale still waiting in the outbox onto an [Order], so it stays in
+/// every list until the server's copy arrives.
+///
+/// [fallbackTaxRate] is used for sales rung up before the rate was stored.
+Order orderFromPendingRow({
+  required PendingSale sale,
+  required List<PendingSaleLineItem> lines,
+  required Map<String, CachedItem> itemsById,
+  required double fallbackTaxRate,
+}) {
+  final orderLines = [
+    for (final line in lines)
+      OrderLine(
+        itemId: line.itemId,
+        name: itemsById[line.itemId]?.name ?? 'Removed item',
+        emoji: '📦',
+        unitPrice: _toDouble(line.unitPrice),
+        quantity: _toDouble(line.quantity).round(),
+        unitCost: line.unitCost == null ? null : _toDouble(line.unitCost!),
+      ),
+  ];
+  final subtotal = orderLines.fold(0.0, (sum, line) => sum + line.lineTotal);
+
+  return Order(
+    id: sale.localOrderId ?? shortOrderCode(sale.clientSaleId),
+    clientSaleId: sale.clientSaleId,
+    lines: orderLines,
+    placedAt: sale.occurredAt,
+    paymentType:
+        PaymentType.values.asNameMap()[sale.paymentType] ??
+        paymentMethodFromBackend(sale.paymentMethod),
+    orderType:
+        OrderType.values.asNameMap()[sale.orderType] ?? OrderType.dineIn,
+    tableLabel: sale.tableLabel,
+    serverName: sale.serverName ?? 'House',
+    amountTendered: sale.amountTendered == null
+        ? null
+        : _toDouble(sale.amountTendered!),
+    status: orderStatusFromBackend(sale.status),
+    taxRate: sale.taxRate ?? fallbackTaxRate,
+    discountRate: subtotal > 0 ? _toDouble(sale.discountAmount) / subtotal : 0,
     customerId: sale.customerId,
   );
 }

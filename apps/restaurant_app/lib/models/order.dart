@@ -136,6 +136,7 @@ class Order {
     this.customerId,
     this.courierId,
     this.serverSaleId,
+    this.clientSaleId,
   });
 
   final String id;
@@ -169,13 +170,24 @@ class Order {
   /// across the whole lifecycle (see `order_mapper.dart`).
   final String? serverSaleId;
 
+  /// This sale's permanent identity (a UUID made at the till), shared by the
+  /// outbox and the server. Unlike [id], it can never be used twice.
+  final String? clientSaleId;
+
   /// The numeric part of the ticket id, for composing a receipt number under
   /// whatever prefix Store Settings is configured with.
   ///
   /// The order id and the receipt number are deliberately different strings
   /// for the same sale: the ledger keys on "ORD-0042" forever, while the paper
   /// the customer takes away carries the venue's own numbering ("INV-0042").
-  String get receiptSuffix => id.split('-').last;
+  String get receiptSuffix =>
+      id.startsWith('ORD-') ? id.substring(4) : id.split('-').last;
+
+  /// Identifies this exact sale in links and lookups. Two sales can share an
+  /// [id] (two devices, or older numbering), never this.
+  String get ref => clientSaleId ?? id;
+
+  bool isRef(String value) => value == ref;
 
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 
@@ -238,6 +250,7 @@ class Order {
       customerId: customerId ?? this.customerId,
       courierId: courierId ?? this.courierId,
       serverSaleId: serverSaleId,
+      clientSaleId: clientSaleId,
     );
   }
 
@@ -262,6 +275,7 @@ class Order {
     String? customerId,
     String? courierId,
     Map<String, double>? unitCosts,
+    String? clientSaleId,
   }) {
     return Order(
       id: id,
@@ -276,6 +290,7 @@ class Order {
       amountTendered: amountTendered ?? cart.payment.amountTendered,
       customerId: customerId,
       courierId: courierId,
+      clientSaleId: clientSaleId,
       lines: [
         for (final line in cart.items)
           OrderLine(

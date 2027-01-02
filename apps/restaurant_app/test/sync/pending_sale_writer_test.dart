@@ -179,7 +179,7 @@ void main() {
       expect(written, isFalse);
     });
 
-    test('skips when the item has been archived', () async {
+    test('keeps the sale when an item was archived after being rung up', () async {
       await seedItem('item-1');
       await (database.update(database.cachedItems)
             ..where((row) => row.id.equals('item-1')))
@@ -190,7 +190,7 @@ void main() {
         storeId: 'store-1',
       );
 
-      expect(written, isFalse);
+      expect(written, isTrue);
     });
 
     test('carries customerId onto the written sale when present', () async {

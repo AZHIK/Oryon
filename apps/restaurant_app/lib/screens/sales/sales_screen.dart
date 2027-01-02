@@ -24,7 +24,6 @@ import '../../widgets/sales/order_status_badge.dart';
 import 'sales_date_range_selector.dart';
 import 'sales_filter_panel.dart';
 import '../../theme/breakpoints.dart';
-import '../../widgets/toast.dart';
 
 /// The order ledger, built on the same shared data-page layer as Inventory.
 ///
@@ -140,7 +139,7 @@ class SalesScreen extends ConsumerWidget {
               ref.watch(outboxStatusProvider).valueOrNull?.pendingSales ?? 0,
           itemWord: 'sale',
         ),
-        onRowTap: (order) => context.go(AppRoute.orderDetail(order.id)),
+        onRowTap: (order) => context.go(AppRoute.orderDetail(order.ref)),
         rowActions: _actions(ref),
       ),
     );
@@ -151,7 +150,7 @@ class SalesScreen extends ConsumerWidget {
       label: AppStrings.viewDetail,
       icon: Icons.open_in_new_rounded,
       onSelected: (context, order) =>
-          context.go(AppRoute.orderDetail(order.id)),
+          context.go(AppRoute.orderDetail(order.ref)),
     ),
     DataRowAction(
       label: AppStrings.assignCourier,
@@ -192,9 +191,7 @@ class SalesScreen extends ConsumerWidget {
     );
 
     if (reason == null || !context.mounted) return;
-    await ref.read(ordersProvider.notifier).refund(order.id, reason: reason);
-    if (!context.mounted) return;
-    Toast.success(AppStrings.orderRefunded(order.id));
+    await refundWithFeedback(ref, order, reason: reason);
   }
 
   /// Records on the exported file which view produced it — a takings report

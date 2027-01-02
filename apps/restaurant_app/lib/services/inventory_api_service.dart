@@ -1279,23 +1279,16 @@ class InventoryApiService {
     required String businessId,
     DateTime? from,
     DateTime? to,
-    int limit = AppLimits.catalogFetchPageSize,
-    int offset = 0,
   }) async {
     try {
-      final response = await _dio.get(
+      final rows = await _getAllPages(
         InventoryApiPaths.productionEvents(businessId),
-        queryParameters: {
+        query: {
           if (from != null) 'from': _isoDate(from),
           if (to != null) 'to': _isoDate(to),
-          'limit': limit,
-          'offset': offset,
         },
       );
-      return (response.data as List<dynamic>)
-          .cast<Map<String, dynamic>>()
-          .map(ProductionEventDto.fromJson)
-          .toList();
+      return rows.map(ProductionEventDto.fromJson).toList();
     } on DioException catch (e) {
       _rethrowAsInventoryError(e);
     }
@@ -1316,6 +1309,27 @@ class InventoryApiService {
     }
   }
 
+  /// Reads a list endpoint to its end. The server sends at most
+  /// [AppLimits.catalogFetchPageSize] rows at a time, so a single request
+  /// would silently drop everything after the first page.
+  Future<List<Map<String, dynamic>>> _getAllPages(
+    String path, {
+    Map<String, dynamic> query = const {},
+  }) async {
+    const pageSize = AppLimits.catalogFetchPageSize;
+    final rows = <Map<String, dynamic>>[];
+    while (true) {
+      final response = await _dio.get(
+        path,
+        queryParameters: {...query, 'limit': pageSize, 'offset': rows.length},
+      );
+      final page = (response.data as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+      rows.addAll(page);
+      if (page.length < pageSize) return rows;
+    }
+  }
+
   static String _isoDate(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
@@ -1325,18 +1339,12 @@ class InventoryApiService {
   /// Requires `recipes.view`.
   Future<List<RecipeDto>> fetchRecipes({
     required String businessId,
-    int limit = AppLimits.catalogFetchPageSize,
-    int offset = 0,
   }) async {
     try {
-      final response = await _dio.get(
+      final rows = await _getAllPages(
         InventoryApiPaths.recipes(businessId),
-        queryParameters: {'limit': limit, 'offset': offset},
       );
-      return (response.data as List<dynamic>)
-          .cast<Map<String, dynamic>>()
-          .map(RecipeDto.fromJson)
-          .toList();
+      return rows.map(RecipeDto.fromJson).toList();
     } on DioException catch (e) {
       _rethrowAsInventoryError(e);
     }
@@ -1687,22 +1695,15 @@ class InventoryApiService {
   Future<List<RunDto>> fetchRuns({
     required String businessId,
     RunStatusDto? status,
-    int limit = AppLimits.catalogFetchPageSize,
-    int offset = 0,
   }) async {
     try {
-      final response = await _dio.get(
+      final rows = await _getAllPages(
         InventoryApiPaths.runs(businessId),
-        queryParameters: {
+        query: {
           if (status != null) 'status': status.apiValue,
-          'limit': limit,
-          'offset': offset,
         },
       );
-      return (response.data as List<dynamic>)
-          .cast<Map<String, dynamic>>()
-          .map(RunDto.fromJson)
-          .toList();
+      return rows.map(RunDto.fromJson).toList();
     } on DioException catch (e) {
       _rethrowAsInventoryError(e);
     }

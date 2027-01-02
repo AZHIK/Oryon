@@ -14,6 +14,7 @@ import 'finance_api_provider.dart';
 import 'permissions_provider.dart';
 import 'remote_provision_guard_provider.dart';
 import 'sync_status_provider.dart';
+import 'till_provider.dart';
 
 /// Arms the connectivity→sync trigger. Watch this once from the app shell.
 ///
@@ -51,6 +52,9 @@ final syncTriggerProvider = Provider<void>((ref) {
               await customerSyncService.syncNow();
               await syncService.syncNow();
               await financeSyncService.syncNow();
+              if (ref.read(tillLetterProvider).valueOrNull == null) {
+                ref.invalidate(tillLetterProvider);
+              }
             } catch (_) {
               // Offline/transient — next online transition retries.
             }

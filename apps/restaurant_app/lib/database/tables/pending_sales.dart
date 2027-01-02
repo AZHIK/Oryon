@@ -83,6 +83,10 @@ class PendingSales extends Table {
   /// `OrderType.name`.
   TextColumn get orderType => text().nullable()();
 
+  /// Tax rate charged at the till, so an unsent sale shows its real total.
+  /// The server applies its own rate. Null on sales from before schema v17.
+  RealColumn get taxRate => real().nullable()();
+
   /// Local sync state: `pending`, `syncing`, `failed`, `synced`.
   /// `syncing` is a row-claim marker used for cross-isolate concurrency safety.
   TextColumn get syncStatus =>

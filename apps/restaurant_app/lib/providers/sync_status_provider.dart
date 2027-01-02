@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../constants/app_durations.dart';
+import '../sync/refund_sync_service.dart';
 import '../sync/sync_service.dart';
 import '../sync/http_sync_api.dart';
 import 'database_providers.dart';
@@ -34,7 +35,16 @@ final syncServiceProvider = Provider<SyncService>((ref) {
 
   final api = HttpSyncApi(dio: ref.watch(posServiceDioProvider), businessId: businessId);
 
-  return SyncService(db: db, api: api);
+  return SyncService(
+    db: db,
+    api: api,
+    refunds: RefundSyncService(
+      db: db,
+      api: ref.watch(posApiServiceProvider),
+      sales: ref.watch(salesSyncServiceProvider),
+      businessId: businessId,
+    ),
+  );
 });
 
 /// Provides sync status: pending count, last sync time, last error, syncing flag.

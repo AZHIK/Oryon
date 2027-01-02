@@ -3,9 +3,9 @@
 ///
 /// Unlike `sync/http_sync_api.dart` (which pushes new sales through the
 /// offline outbox), void/refund goes straight through this plain
-/// Dio-wrapping class, matching `InventoryApiService` — there is no
-/// offline-first queue for it (see `pending_voids_refunds.dart`'s doc
-/// comment for why): every call here requires connectivity.
+/// Dio-wrapping class, matching `InventoryApiService`: every call here
+/// requires connectivity. Refunds of sales the server has not confirmed yet
+/// are queued instead and sent through here by `RefundSyncService`.
 library;
 
 import 'package:dio/dio.dart';
@@ -57,6 +57,26 @@ class PosApiService {
           : null;
       throw PosApiException(
         detail?.toString() ?? e.message ?? 'Request failed',
+        e.response?.statusCode,
+      );
+    }
+  }
+
+  /// Returns this device's order-number letter. Safe to repeat: the same
+  /// [deviceId] always gets the same letter. Requires `pos.write`.
+  Future<String> registerTill({
+    required String businessId,
+    required String deviceId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        PosApiPaths.tills(businessId),
+        data: {'device_id': deviceId},
+      );
+      return (response.data as Map)['letter'] as String;
+    } on DioException catch (e) {
+      throw PosApiException(
+        e.message ?? 'Request failed',
         e.response?.statusCode,
       );
     }

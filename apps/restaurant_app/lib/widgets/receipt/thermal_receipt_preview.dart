@@ -79,7 +79,11 @@ class _Row extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              QrImageView(data: line.text, size: 160, version: QrVersions.auto),
+              QrImageView(
+                data: line.text,
+                size: 160,
+                errorCorrectionLevel: QrErrorCorrectLevel.M,
+              ),
               const SizedBox(height: 4),
               Text(
                 AppStrings.receiptScanHint,

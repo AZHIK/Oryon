@@ -19,6 +19,7 @@ class SaleDto {
   final String businessId;
   final String storeId;
   final String clientSaleId;
+  final String? orderNumber;
   final String status;
   final Decimal subtotal;
   final Decimal discountAmount;
@@ -39,6 +40,7 @@ class SaleDto {
     required this.businessId,
     required this.storeId,
     required this.clientSaleId,
+    this.orderNumber,
     required this.status,
     required this.subtotal,
     required this.discountAmount,

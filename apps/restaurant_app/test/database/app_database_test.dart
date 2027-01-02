@@ -38,11 +38,27 @@ void main() {
       expect(database, isA<AppDatabase>());
     });
 
-    test('schema version is 16', () async {
-      expect(database.schemaVersion, 16);
+    test('schema version is 18', () async {
+      expect(database.schemaVersion, 18);
     });
 
-    test('upgrading from v15 keeps sales and adds the receipt details', () async {
+    // The columns each older version lacked.
+    for (final (version, missing) in [
+      (
+        15,
+        [
+          'amount_tendered',
+          'payment_type',
+          'server_name',
+          'table_label',
+          'order_type',
+          'tax_rate',
+        ],
+      ),
+      (16, ['tax_rate']),
+      (17, const <String>[]),
+    ]) {
+    test('upgrading from v$version keeps unsent sales', () async {
       final dir = Directory.systemTemp.createTempSync('oryon_db');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/app.db');
@@ -58,26 +74,32 @@ void main() {
               createdAt: DateTime(2026),
             ),
           );
-      for (final column in [
-        'amount_tendered',
-        'payment_type',
-        'server_name',
-        'table_label',
-        'order_type',
-      ]) {
+      for (final column in missing) {
         await old.customStatement(
           'ALTER TABLE pending_sales DROP COLUMN $column',
         );
       }
-      await old.customStatement('PRAGMA user_version = 15');
+      // v18's columns, missing from every one of these.
+      for (final (table, column) in const [
+        ('cached_sales', 'order_number'),
+        ('device_config', 'till_id'),
+        ('device_config', 'order_letter'),
+      ]) {
+        await old.customStatement('ALTER TABLE $table DROP COLUMN $column');
+      }
+      await old.customStatement('PRAGMA user_version = $version');
       await old.close();
 
       final upgraded = AppDatabase(NativeDatabase(file));
       final row = await upgraded.select(upgraded.pendingSales).getSingle();
+      expect(await upgraded.select(upgraded.cachedSales).get(), isEmpty);
+      expect(await upgraded.select(upgraded.deviceConfig).get(), isEmpty);
       await upgraded.close();
       expect(row.clientSaleId, 'c-1');
       expect(row.amountTendered, isNull);
+      expect(row.taxRate, isNull);
     });
+    }
 
     test('LocalUserProfiles table exists and can be queried', () async {
       // Insert a test profile

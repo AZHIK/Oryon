@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import '../models/order.dart';
 import '../utils/formatters.dart';
 
@@ -75,8 +73,8 @@ class ThermalLine {
 /// Builds the standard store receipt:
 ///
 /// store name → contacts → order block (with order + receipt numbers) →
-/// items → totals → payment → thank-you note → QR (all receipt data except
-/// the welcome note).
+/// items → totals → payment → thank-you note → QR (a link that opens the
+/// receipt on the customer's phone).
 ///
 /// [lineWidth] is the paper's fixed column count: 36 for 80mm, 32 for 58mm.
 /// Every emitted text line fits it — the unit test pins that.
@@ -84,6 +82,7 @@ List<ThermalLine> buildThermalReceipt({
   required Order order,
   required String storeName,
   required String receiptNumber,
+  String? locationName,
   String? phone,
   String? email,
   List<String> addressLines = const [],
@@ -94,10 +93,21 @@ List<ThermalLine> buildThermalReceipt({
   final lines = <ThermalLine>[];
 
   // ——— Store header ———
-  for (final wrapped in wrapThermalText(storeName, lineWidth)) {
-    lines.add(
-      ThermalLine.text(wrapped, align: ThermalAlign.center, bold: true),
-    );
+  // Big rows are wrapped by whatever draws them, to the size it draws at.
+  lines.add(
+    ThermalLine.text(
+      storeName.trim(),
+      align: ThermalAlign.center,
+      bold: true,
+      big: true,
+    ),
+  );
+  if (locationName != null) {
+    for (final wrapped in wrapThermalText(locationName, lineWidth)) {
+      lines.add(
+        ThermalLine.text(wrapped, align: ThermalAlign.center, bold: true),
+      );
+    }
   }
   for (final address in addressLines) {
     for (final wrapped in wrapThermalText(address, lineWidth)) {
@@ -201,17 +211,16 @@ List<ThermalLine> buildThermalReceipt({
         order: order,
         storeName: storeName,
         receiptNumber: receiptNumber,
+        locationName: locationName,
         phone: phone,
-        email: email,
         addressLines: addressLines,
-        taxId: taxId,
       ),
     ),
   );
   lines.add(const ThermalLine.blank());
   lines.add(
     const ThermalLine.text(
-      'Scan to verify receipt',
+      'Scan to view this receipt',
       align: ThermalAlign.center,
     ),
   );
@@ -219,73 +228,70 @@ List<ThermalLine> buildThermalReceipt({
   return lines;
 }
 
-/// The QR payload: every receipt field a verifier needs, machine-readable.
+/// The page on the website that shows a scanned receipt.
+const _receiptPage = 'https://oryonfoods.com/r/#';
+
+/// What the QR code holds: a link, because phone cameras ignore anything else.
 ///
-/// Deliberately excludes the welcome note — it is decoration, not data. A very
-/// long order carries its item count instead of its item list: past
-/// [_maxQrBytes] the code's squares get too small for the printer.
+/// The whole receipt travels inside the link, after the `#`. Browsers never
+/// send that part to the server, so the page works for sales that have not
+/// synced and nothing about the sale is logged.
+///
+/// Fields are joined by `~` in the order `apps/website/public/r/index.html`
+/// reads them; change both together and raise the leading version number. An
+/// order too long to scan comfortably (see [_maxQrLength]) leaves out its item
+/// list, and the page then shows only how many items there were.
 String thermalReceiptQrPayload({
   required Order order,
   required String storeName,
   required String receiptNumber,
+  String? locationName,
   String? phone,
-  String? email,
   List<String> addressLines = const [],
-  String? taxId,
 }) {
-  final tendered = order.amountTendered;
-  final change = order.payment.changeFor(order.totals);
-  final payment = <String, Object>{'method': order.paymentType.name};
-  if (tendered != null) {
-    payment['tendered'] = tendered;
-    if (change != null && change > 0) payment['change'] = change;
-  }
-  Map<String, Object> payload({required bool withLines}) => {
-    'v': 1,
-    'store': {
-      'name': storeName,
-      if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
-      if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
-      if (addressLines.isNotEmpty) 'address': addressLines,
-      if (taxId != null && taxId.trim().isNotEmpty) 'taxId': taxId.trim(),
-    },
-    'order': {
-      'orderNo': order.id,
-      'receiptNo': receiptNumber,
-      'placedAt': order.placedAt.toIso8601String(),
-      'server': order.serverName,
-      if (order.tableLabel != null && order.tableLabel!.trim().isNotEmpty)
-        'table': order.tableLabel!.trim(),
-      'type': order.orderType.name,
-    },
-    if (!withLines) 'itemCount': order.itemCount,
-    if (withLines) 'lines': [
-      for (final line in order.lines)
-        {
-          'name': line.name,
-          'qty': line.quantity,
-          'unit': line.unitPrice,
-          'total': line.lineTotal,
-        },
-    ],
-    'totals': {
-      'subtotal': order.subtotal,
-      'discountRate': order.discountRate,
-      'discount': order.discount,
-      'taxRate': order.taxRate,
-      'tax': order.tax,
-      'total': order.total,
-    },
-    'payment': payment,
-  };
+  // Rounded exactly as printed, so the page and the paper agree.
+  String amount(double? value) =>
+      value?.toStringAsFixed(Fmt.currency.decimalDigits) ?? '';
+  String two(int value) => value.toString().padLeft(2, '0');
 
-  final full = jsonEncode(payload(withLines: true));
-  return utf8.encode(full).length <= _maxQrBytes
-      ? full
-      : jsonEncode(payload(withLines: false));
+  final at = order.placedAt.toLocal();
+  final head = [
+    '1',
+    storeName,
+    locationName ?? '',
+    addressLines.join(', '),
+    phone?.trim() ?? '',
+    receiptNumber,
+    order.id,
+    '${at.year}${two(at.month)}${two(at.day)}${two(at.hour)}${two(at.minute)}',
+    order.paymentType.label,
+    Fmt.currencySymbol.trim(),
+    amount(order.subtotal),
+    amount(order.discount),
+    amount(order.tax),
+    amount(order.total),
+    amount(order.amountTendered),
+    '${order.itemCount}',
+  ];
+  final items = [
+    for (final line in order.lines) ...[
+      line.name,
+      '${line.quantity}',
+      amount(line.unitPrice),
+    ],
+  ];
+
+  String link(List<String> fields) =>
+      _receiptPage +
+      fields
+          .map((f) => Uri.encodeQueryComponent(f).replaceAll('~', '%7E'))
+          .join('~');
+
+  final full = link([...head, ...items]);
+  return full.length <= _maxQrLength ? full : link(head);
 }
 
-const _maxQrBytes = 1400;
+const _maxQrLength = 600;
 
 /// Renders [lines] to fixed-width plain text — what an ESC/POS encoder (or a
 /// log) consumes. The `qr` line is emitted as a `{QR:...}` marker carrying

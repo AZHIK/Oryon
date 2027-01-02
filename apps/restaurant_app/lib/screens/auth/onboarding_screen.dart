@@ -17,6 +17,7 @@ import '../../providers/roles_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/staff_provider.dart';
+import '../../providers/store_api_provider_real.dart';
 import '../../providers/store_locations_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/breakpoints.dart';
@@ -38,6 +39,7 @@ abstract final class OnboardingKeys {
   static const cuisineType = Key('onboarding.cuisineType');
   static const locationName = Key('onboarding.locationName');
   static const address = Key('onboarding.address');
+  static const city = Key('onboarding.city');
   static const phone = Key('onboarding.phone');
   static const currency = Key('onboarding.currency');
   static const taxRate = Key('onboarding.taxRate');
@@ -130,6 +132,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   // Step 2
   final _locationName = TextEditingController();
   final _address = TextEditingController();
+  final _city = TextEditingController();
   final _phone = TextEditingController();
 
   // Step 3
@@ -163,6 +166,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (store != null) {
       _locationName.text = store.name;
       _address.text = store.address ?? '';
+      _city.text = store.city ?? '';
       _phone.text = store.phone ?? '';
     }
 
@@ -184,6 +188,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _cuisineType,
       _locationName,
       _address,
+      _city,
       _phone,
       _taxRate,
       _taxId,
@@ -319,13 +324,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             name: _businessName.text.trim(),
             address: _address.text.trim(),
             phone: phoneDigits.isEmpty ? '' : '+255$phoneDigits',
-            city: _address.text.isNotEmpty ? _address.text.split(',').last.trim() : null,
+            city: _city.text.trim().isEmpty ? null : _city.text.trim(),
             countryCode: 'TZ', // Hardcoded per the .env default
             timezone: 'Africa/Dar_es_Salaam',
             taxId: _taxId.text.trim(),
             registrationNumber: _registrationNumber.text.trim(),
             cuisineType: _cuisineType.text.trim(),
           );
+
+      await _saveLocationDetails();
 
       // The team step's role picker reads the freshly seeded roles.
       await ref.read(rolesProvider.future);
@@ -341,6 +348,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           : AppStrings.obSetupFailed;
       Toast.danger(message);
       return false;
+    }
+  }
+
+  /// Gives the location the backend just created the name and address typed
+  /// here; it starts out as "Main Location" with no street. Not worth failing
+  /// setup over: both can be edited later under Stores.
+  Future<void> _saveLocationDetails() async {
+    final auth = ref.read(authProvider);
+    final businessId = auth.selectedBusinessId;
+    final storeId = auth.selectedStoreId;
+    if (businessId == null || storeId == null) return;
+    try {
+      await ref.read(storeApiServiceProvider).updateStore(
+            businessId: businessId,
+            storeId: storeId,
+            name: _locationName.text.trim(),
+            address: _address.text.trim(),
+            city: _city.text.trim().isEmpty ? null : _city.text.trim(),
+          );
+    } catch (error) {
+      debugPrint('Onboarding: location details not saved ($error)');
     }
   }
 
@@ -400,6 +428,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             .copyWith(
               name: _locationName.text.trim(),
               address: _address.text.trim(),
+              city: _city.text.trim(),
               phone: _phone.text.trim(),
             );
 
@@ -613,6 +642,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 borderSide: BorderSide(color: context.semantic.hairline),
               ),
             ),
+          ),
+        ),
+        const SizedBox(height: Insets.lg),
+        LabeledFormField(
+          label: AppStrings.cityField,
+          child: TextField(
+            key: OnboardingKeys.city,
+            controller: _city,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(hintText: AppStrings.cityExample),
           ),
         ),
         const SizedBox(height: Insets.lg),

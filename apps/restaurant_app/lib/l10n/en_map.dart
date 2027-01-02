@@ -61,7 +61,7 @@ const Map<String, String> kEnStrings = {
   'addSupplier': 'Add supplier',
   'addSupplierTitle': 'Add supplier',
   'addressColumn': 'Address',
-  'addressExample': '84 Riverside Walk, San Francisco',
+  'addressExample': 'Samora Avenue, Posta',
   'addressExample2': 'Street address (optional)',
   'addressExample3': '12 Pier Road, San Francisco',
   'addressField': 'Address',
@@ -1254,6 +1254,10 @@ const Map<String, String> kEnStrings = {
   'itemsSold': '{count} items sold',
   'netOfRefunds': 'Net of refunds, {period}',
   'orderRefunded': '{id} refunded',
+  'refundQueued': '{id} refunded. It will be sent when the connection is back',
+  'refundFailed': '{id} was not refunded',
+  'refundNeedsInternet':
+      'The server could not be reached. Check the internet and try again',
   'receiptSentWithNumber': 'Receipt {prefix}{suffix} sent to printer',
   'refundBody':
       '{total} will be returned to {method} and removed from takings.',

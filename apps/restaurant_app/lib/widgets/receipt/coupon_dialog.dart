@@ -5,7 +5,7 @@ import '../../constants/app_strings.dart';
 import '../../models/order.dart';
 import '../../printing/thermal_coupon.dart';
 import '../../printing/thermal_printer_service.dart';
-import '../../providers/settings_provider.dart';
+import '../../providers/receipt_header_provider.dart';
 import '../../theme/app_theme.dart';
 import 'thermal_receipt_preview.dart';
 import '../toast.dart';
@@ -52,16 +52,14 @@ Future<void> showCouponPreviewDialog(
   WidgetRef ref,
   Order order,
 ) async {
-  final profile = ref.read(businessProfileProvider);
+  final header = ref.read(receiptHeaderProvider);
 
   final lines = buildThermalCoupon(
     order: order,
-    storeName: profile?.name ?? ref.read(storeNameProvider),
-    phone: profile?.phone,
-    addressLines: [
-      if (profile != null && profile.hasAddress)
-        ...profile.formattedAddress.split('\n'),
-    ],
+    storeName: header.businessName,
+    locationName: header.locationName,
+    phone: header.phone,
+    addressLines: header.addressLines,
   );
 
   await showDialog<void>(
@@ -113,15 +111,13 @@ Future<void> showCouponPreviewDialog(
 
 /// Sends a kitchen/claim coupon straight to the connected system printer.
 Future<void> printCouponForOrder(WidgetRef ref, Order order) {
-  final profile = ref.read(businessProfileProvider);
+  final header = ref.read(receiptHeaderProvider);
   final lines = buildThermalCoupon(
     order: order,
-    storeName: profile?.name ?? ref.read(storeNameProvider),
-    phone: profile?.phone,
-    addressLines: [
-      if (profile != null && profile.hasAddress)
-        ...profile.formattedAddress.split('\n'),
-    ],
+    storeName: header.businessName,
+    locationName: header.locationName,
+    phone: header.phone,
+    addressLines: header.addressLines,
   );
   return const ThermalPrinterService().printDocument(
     jobName: 'Coupon ${order.id}',

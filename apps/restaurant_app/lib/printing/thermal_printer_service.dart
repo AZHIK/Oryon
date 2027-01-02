@@ -138,11 +138,11 @@ class ThermalPrinterService {
       case ThermalLineKind.rule:
         return pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 4),
-          child: pw.Container(height: 3 * _dot, color: PdfColors.black),
+          child: pw.Container(height: 2 * _dot, color: PdfColors.black),
         );
       case ThermalLineKind.qr:
         final barcode = Barcode.qrCode(
-          errorCorrectLevel: BarcodeQRCorrectionLevel.low,
+          errorCorrectLevel: BarcodeQRCorrectionLevel.medium,
         );
         final size = _qrSize(barcode, line.text, width - 2 * _side);
         return pw.Padding(
@@ -208,21 +208,23 @@ class ThermalPrinterService {
     final squares = (1 / bar.height).round();
     final preferred = (math.min(available, 50 * _mm) / _dot / squares).floor();
     final most = (available / _dot / squares).floor();
-    final dots = math.min(math.max(preferred, 4), most);
+    final dots = math.min(math.max(preferred, 5), most);
     return dots < 1 ? available : math.min(dots, 6) * squares * _dot;
   }
 
-  /// Always a heavy face: thin strokes are about one dot wide on a thermal
-  /// head and come out grey.
+  /// Ordinary rows use the regular face, whose strokes are still over two dots
+  /// wide at this size: solid, but not heavy. Much thinner prints grey, and
+  /// bold everywhere prints as a block of black, so bold is only for the rows
+  /// that should stand out.
   static pw.TextStyle _textStyle({bool big = false, bool bold = false}) =>
       pw.TextStyle(
-        font: pw.Font.helveticaBold(),
+        font: big || bold ? pw.Font.helveticaBold() : pw.Font.helvetica(),
         color: PdfColors.black,
         fontSize: big
-            ? 17
+            ? 15
             : bold
-            ? 12
-            : 9.5,
+            ? 11
+            : 10,
       );
 
   static Future<void> _systemDispatch({

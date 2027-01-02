@@ -168,6 +168,7 @@ abstract final class PosApiPaths {
   static String salesSync(String businessId) =>
       '/businesses/$businessId/sales/sync';
   static String sales(String businessId) => '/businesses/$businessId/sales';
+  static String tills(String businessId) => '/businesses/$businessId/tills';
   static String sale(String businessId, String saleId) =>
       '/businesses/$businessId/sales/$saleId';
   static String dailyTakings(String businessId) =>

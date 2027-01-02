@@ -1,4 +1,4 @@
-/// Void/refund requests for already-synced sales, awaiting sync.
+/// Void/refund requests waiting to be sent.
 ///
 /// `PendingVoidsRefunds` follows the same outbox shape as `PendingSales`:
 /// an autoincrement local `id` plus a client-generated `clientActionId`
@@ -7,20 +7,18 @@
 ///
 /// POS Service's void/refund endpoint (`POST .../sales/{sale_id}/void-or-refund`)
 /// accepts a `client_action_id` idempotency key, exactly matching this
-/// table's `clientActionId` — void/refund currently goes through a direct
-/// online call (`PosApiService.voidOrRefund`, no outbox) since it is a rare,
-/// normally-online till action; this table's rows are not yet pushed by
-/// anything in `lib/sync`, but the endpoint itself is not the blocker.
+/// table's `clientActionId`. A sale the app already knows the server id of is
+/// refunded with a direct online call (`PosApiService.voidOrRefund`); any
+/// other sale is queued here and sent by `RefundSyncService`, after the sale.
 ///
 /// `saleId` references `PendingSales.clientSaleId` (not the local
-/// autoincrement `id`): a void/refund only ever targets a sale that has
-/// already been synced and is therefore permanent.
+/// autoincrement `id`), the one id the till and the server share.
 library;
 
 import 'package:drift/drift.dart';
 import 'pending_sales.dart';
 
-/// Void/refund requests for already-synced sales, awaiting sync.
+/// Void/refund requests waiting to be sent.
 class PendingVoidsRefunds extends Table {
   /// Local row ID (autoincrement).
   IntColumn get id => integer().autoIncrement()();
@@ -28,7 +26,7 @@ class PendingVoidsRefunds extends Table {
   /// Client-side idempotency key (UUID v4, unique).
   TextColumn get clientActionId => text().unique()();
 
-  /// The already-synced sale this action applies to.
+  /// The sale this action applies to.
   TextColumn get saleId => text().references(PendingSales, #clientSaleId)();
 
   /// Requested new status: `voided` or `refunded`.

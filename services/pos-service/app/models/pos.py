@@ -266,6 +266,9 @@ class Sale(SQLModel, table=True):
         nullable=False,
     )
     device_sequence: int | None = Field(default=None)
+    # What people call the sale ("ORD-A-0042"). For display only: unlike
+    # client_sale_id it is not guaranteed unique, and older sales have none.
+    order_number: str | None = Field(default=None, max_length=32)
     is_time_suspect: bool = Field(
         default=False,
         nullable=False,

@@ -17,7 +17,7 @@ class NotificationsNotifier extends Notifier<List<AppNotification>> {
 
       // Find orders that weren't in the previous list (new orders).
       for (final order in nextOrders) {
-        final isNew = prevOrders.indexWhere((o) => o.id == order.id) == -1;
+        final isNew = prevOrders.indexWhere((o) => o.ref == order.ref) == -1;
         if (isNew && order.isRecent(DateTime.now())) {
           add(
             AppNotification(
@@ -26,7 +26,7 @@ class NotificationsNotifier extends Notifier<List<AppNotification>> {
               title: 'New order received',
               body: '${order.itemCount} items · ${order.id}',
               createdAt: DateTime.now(),
-              relatedEntityId: order.id,
+              relatedEntityId: order.ref,
             ),
           );
         }

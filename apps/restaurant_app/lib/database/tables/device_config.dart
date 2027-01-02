@@ -32,6 +32,14 @@ class DeviceConfig extends Table {
   /// Optional device label (e.g., "Front counter").
   TextColumn get deviceLabel => text().nullable()();
 
+  /// This device's own id, sent to POS Service to get [orderLetter].
+  TextColumn get tillId => text().nullable()();
+
+  /// The letter in this device's order numbers ("A" in ORD-A-0042), given by
+  /// the server so no other device in the business has it. Null until the
+  /// first time the device is online.
+  TextColumn get orderLetter => text().nullable()();
+
   /// When this device was provisioned.
   DateTimeColumn get provisionedAt => dateTime()();
 

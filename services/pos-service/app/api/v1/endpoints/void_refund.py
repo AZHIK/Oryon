@@ -106,6 +106,7 @@ async def void_or_refund(
         occurred_at=sale.occurred_at,
         synced_at=sale.synced_at,
         device_sequence=sale.device_sequence,
+        order_number=sale.order_number,
         is_time_suspect=sale.is_time_suspect,
         voided_at=sale.voided_at,
         refunded_at=sale.refunded_at,

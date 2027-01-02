@@ -29,6 +29,10 @@ class CachedSales extends Table {
   /// Client-generated idempotency key this sale was created from.
   TextColumn get clientSaleId => text()();
 
+  /// What people call the sale ("ORD-A-0042"), as numbered by the device that
+  /// made it. Null for sales sent before numbers were.
+  TextColumn get orderNumber => text().nullable()();
+
   /// Sale status: `completed`, `voided`, or `refunded`.
   TextColumn get status => text()(); // completed|voided|refunded
 

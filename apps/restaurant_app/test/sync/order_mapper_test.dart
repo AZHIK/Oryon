@@ -106,9 +106,9 @@ void main() {
       expect(order.serverSaleId, 'sale-server-1');
     });
 
-    test('falls back to the clientSaleId for a sale from another device', () {
+    test('falls back to a short code for a sale from another device', () {
       final order = orderFromCachedRow(sale: sale, lines: lines, itemsById: itemsById);
-      expect(order.id, 'client-uuid-1');
+      expect(order.id, 'ORD-CLIENT');
     });
 
     test('resolves line item names from the catalog, not the backend', () {

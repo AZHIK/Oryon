@@ -30,19 +30,13 @@ class SalesSyncService {
   SalesSyncService({required this._db, required this._api});
 
   /// Pulls the sales ledger for [storeId] and upserts into cache, then
-  /// fetches line items for any sale seen for the first time.
+  /// fetches line items for any sale that has none yet.
   Future<void> syncSales({required String storeId}) async {
     final runStartedAt = DateTime.now();
     lastSyncError = null;
 
     try {
       final sales = await _api.fetchSales(storeId: storeId);
-      final existingIds = (await (_db.select(_db.cachedSales)
-                ..where((row) => row.storeId.equals(storeId)))
-              .get())
-          .map((row) => row.id)
-          .toSet();
-
       for (final sale in sales) {
         await _db.into(_db.cachedSales).insertOnConflictUpdate(
           CachedSalesCompanion(
@@ -50,6 +44,7 @@ class SalesSyncService {
             businessId: Value(sale.businessId),
             storeId: Value(sale.storeId),
             clientSaleId: Value(sale.clientSaleId),
+            orderNumber: Value(sale.orderNumber),
             status: Value(sale.status),
             subtotal: Value(sale.subtotal),
             discountAmount: Value(sale.discountAmount),
@@ -67,29 +62,48 @@ class SalesSyncService {
             lastSyncedAt: Value(runStartedAt),
           ),
         );
-
-        if (!existingIds.contains(sale.id)) {
-          final lines = await _api.fetchSaleLineItems(saleId: sale.id);
-          for (final line in lines) {
-            await _db.into(_db.cachedSaleLineItems).insertOnConflictUpdate(
-              CachedSaleLineItemsCompanion(
-                id: Value(line.id),
-                saleId: Value(line.saleId),
-                itemId: Value(line.itemId),
-                quantity: Value(line.quantity),
-                unitPrice: Value(line.unitPrice),
-                discountAmount: Value(line.discountAmount),
-                lineTotal: Value(line.lineTotal),
-                unitCost: Value(line.unitCost),
-              ),
-            );
-          }
-        }
       }
 
+      await _fetchMissingLines(sales);
       lastSyncTime = DateTime.now();
     } catch (e) {
       lastSyncError = e.toString();
+    }
+  }
+
+  /// Fetches line items for every sale that has none cached, which also
+  /// repairs sales whose items failed to load on an earlier sync. One sale
+  /// failing must not stop the others.
+  Future<void> _fetchMissingLines(List<SaleDto> sales) async {
+    final saleId = _db.cachedSaleLineItems.saleId;
+    final haveLines =
+        (await (_db.selectOnly(_db.cachedSaleLineItems, distinct: true)
+                  ..addColumns([saleId]))
+                .get())
+            .map((row) => row.read(saleId))
+            .toSet();
+
+    for (final sale in sales) {
+      if (haveLines.contains(sale.id)) continue;
+      try {
+        final lines = await _api.fetchSaleLineItems(saleId: sale.id);
+        for (final line in lines) {
+          await _db.into(_db.cachedSaleLineItems).insertOnConflictUpdate(
+            CachedSaleLineItemsCompanion(
+              id: Value(line.id),
+              saleId: Value(line.saleId),
+              itemId: Value(line.itemId),
+              quantity: Value(line.quantity),
+              unitPrice: Value(line.unitPrice),
+              discountAmount: Value(line.discountAmount),
+              lineTotal: Value(line.lineTotal),
+              unitCost: Value(line.unitCost),
+            ),
+          );
+        }
+      } catch (e) {
+        lastSyncError = e.toString();
+      }
     }
   }
 }

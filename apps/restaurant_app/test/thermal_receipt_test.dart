@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restaurant_pos/models/order.dart';
+import 'package:restaurant_pos/printing/receipt_header.dart';
 import 'package:restaurant_pos/printing/thermal_receipt.dart';
 
 Order _sampleOrder() {
@@ -48,7 +47,10 @@ void main() {
         ),
       );
 
-      expect(text, contains('Mama Ntilie Kitchen'));
+      expect(
+        text.replaceAll(RegExp(r'\s+'), ' '),
+        contains('Mama Ntilie Kitchen'),
+      );
       expect(text, contains('+255 700 000 000'));
       expect(text, matches(RegExp(r'Order No +ORD-0042')));
       expect(text, matches(RegExp(r'Receipt +INV-0042')));
@@ -77,27 +79,79 @@ void main() {
       }
     });
 
-    test('QR payload holds all receipt data except the welcome note', () {
-      final lines = buildThermalReceipt(
-        order: _sampleOrder(),
-        storeName: 'Mama Ntilie Kitchen',
-        receiptNumber: 'INV-0042',
-        phone: '+255 700 000 000',
-      );
-      final qr = lines
-          .where((l) => l.kind == ThermalLineKind.qr)
-          .map((l) => l.text)
-          .single;
-      final payload = jsonDecode(qr) as Map<String, dynamic>;
+    String qrOf(Order order) => buildThermalReceipt(
+      order: order,
+      storeName: 'Mama Ntilie & Sons',
+      locationName: 'Posta',
+      receiptNumber: 'INV-0042',
+      phone: '+255 700 000 000',
+      addressLines: const ['Samora Avenue', 'Dar es Salaam'],
+    ).singleWhere((l) => l.kind == ThermalLineKind.qr).text;
 
-      expect(payload['store']['name'], 'Mama Ntilie Kitchen');
-      expect(payload['store']['phone'], '+255 700 000 000');
-      expect((payload['order'] as Map)['orderNo'], 'ORD-0042');
-      expect((payload['order'] as Map)['receiptNo'], 'INV-0042');
-      expect((payload['lines'] as List), hasLength(2));
-      expect((payload['totals'] as Map)['total'], _sampleOrder().total);
-      expect((payload['payment'] as Map)['method'], 'cash');
-      expect(qr, isNot(contains('welcome')));
+    test('QR is a link that carries the whole receipt', () {
+      final link = qrOf(_sampleOrder());
+      expect(link, startsWith('https://oryonfoods.com/r/#1~'));
+
+      final fields = [
+        for (final f in Uri.parse(link).fragment.split('~'))
+          Uri.decodeQueryComponent(f),
+      ];
+      final order = _sampleOrder();
+      expect(fields.sublist(1, 9), [
+        'Mama Ntilie & Sons',
+        'Posta',
+        'Samora Avenue, Dar es Salaam',
+        '+255 700 000 000',
+        'INV-0042',
+        'ORD-0042',
+        '202608061415',
+        'Cash',
+      ]);
+      expect(double.parse(fields[13]), closeTo(order.total, 0.5));
+      expect(fields[14], '15000');
+      expect(fields[15], '3');
+      expect(fields.sublist(16), [
+        'Pilau Beef', '2', '4800', //
+        'Chips Mayai', '1', '4000',
+      ]);
+    });
+
+    test('a very long order keeps the QR scannable by dropping its items', () {
+      final link = qrOf(
+        _sampleOrder().copyWith(
+          lines: [
+            for (var i = 0; i < 60; i++)
+              OrderLine(
+                itemId: '$i',
+                name: 'Pilau ya Nyama $i',
+                emoji: '',
+                unitPrice: 4800,
+                quantity: 1,
+              ),
+          ],
+        ),
+      );
+      expect(link.length, lessThan(600));
+      expect(link.split('~').last, '60');
+    });
+
+    test('address never repeats itself', () {
+      expect(receiptAddressLines('Street', 'Street'), ['Street']);
+      expect(
+        receiptAddressLines('Samora Avenue, Dar es Salaam', 'dar es salaam'),
+        ['Samora Avenue, Dar es Salaam'],
+      );
+      expect(receiptAddressLines('Samora Avenue', 'Dar es Salaam'), [
+        'Samora Avenue',
+        'Dar es Salaam',
+      ]);
+      expect(receiptAddressLines(null, null), isEmpty);
+    });
+
+    test('branch name prints only when it says something', () {
+      expect(receiptLocationName('Main Location', 'Olive'), isNull);
+      expect(receiptLocationName(' olive ', 'Olive'), isNull);
+      expect(receiptLocationName('Posta', 'Olive'), 'Posta');
     });
 
     test('exact cash still prints Tendered and Change', () {

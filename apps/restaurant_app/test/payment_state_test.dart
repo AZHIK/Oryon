@@ -224,7 +224,7 @@ void main() {
       await container.read(ordersProvider.future);
       final orders = container.read(ordersProvider.notifier);
       final order = orders.placeOrder(cart: container.read(cartProvider));
-      await orders.refund(order.id, reason: 'Customer changed their mind');
+      await orders.refund(order, reason: 'Customer changed their mind');
 
       final refunded = container.read(orderByIdProvider(order.id))!;
       expect(refunded.status, OrderStatus.refunded);

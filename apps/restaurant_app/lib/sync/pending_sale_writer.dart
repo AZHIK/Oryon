@@ -20,28 +20,26 @@ class PendingSaleWriter {
   PendingSaleWriter(this._db);
 
   /// Converts [order] to `PendingSales` + line items if every line's item
-  /// resolves to an active, cached catalog item for [storeId].
+  /// resolves to a cached catalog item for [storeId].
   ///
   /// Returns true if written, false if skipped. A line fails to resolve when
-  /// there's no store context at all (nothing is cached to resolve against)
-  /// or an item was archived between
-  /// being rung up and the order completing; either way, skipping the whole
-  /// sale is correct — a partially-resolved sale would understate what was
-  /// actually sold.
+  /// the item was never in this store's catalog; skipping the whole sale is
+  /// correct — a partially-resolved sale would understate what was actually
+  /// sold. An item archived since it was rung up still resolves: the money was
+  /// taken, so the sale must be kept.
   Future<bool> writeIfMappable(Order order, {required String storeId}) async {
     final itemIds = order.lines.map((line) => line.itemId).toSet();
     final cachedItems = await (_db.select(_db.cachedItems)
           ..where(
             (row) =>
                 row.id.isIn(itemIds) &
-                row.businessLocationId.equals(storeId) &
-                row.isActive.equals(true),
+                row.businessLocationId.equals(storeId),
           ))
         .get();
     final resolvedIds = cachedItems.map((item) => item.id).toSet();
     if (!itemIds.every(resolvedIds.contains)) return false;
 
-    final clientSaleId = const Uuid().v4();
+    final clientSaleId = order.clientSaleId ?? const Uuid().v4();
 
     await _db.transaction(() async {
       final pendingSaleId = await _db.into(_db.pendingSales).insert(
@@ -63,6 +61,7 @@ class PendingSaleWriter {
           serverName: Value(order.serverName),
           tableLabel: Value(order.tableLabel),
           orderType: Value(order.orderType.name),
+          taxRate: Value(order.taxRate),
           createdAt: DateTime.now(),
         ),
       );

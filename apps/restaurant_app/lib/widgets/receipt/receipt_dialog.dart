@@ -5,6 +5,7 @@ import '../../constants/app_strings.dart';
 import '../../models/order.dart';
 import '../../printing/thermal_receipt.dart';
 import '../../printing/thermal_printer_service.dart';
+import '../../providers/receipt_header_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../theme/app_theme.dart';
 import 'thermal_receipt_preview.dart';
@@ -60,21 +61,19 @@ Future<void> showReceiptPreviewDialog(
   WidgetRef ref,
   Order order,
 ) async {
-  final profile = ref.read(businessProfileProvider);
+  final header = ref.read(receiptHeaderProvider);
   final receiptNumber =
       '${ref.read(receiptPrefixProvider)}${order.receiptSuffix}';
 
   final lines = buildThermalReceipt(
     order: order,
-    storeName: profile?.name ?? ref.read(storeNameProvider),
+    storeName: header.businessName,
+    locationName: header.locationName,
     receiptNumber: receiptNumber,
-    phone: profile?.phone,
-    email: profile?.email,
-    addressLines: [
-      if (profile != null && profile.hasAddress)
-        ...profile.formattedAddress.split('\n'),
-    ],
-    taxId: profile?.taxId,
+    phone: header.phone,
+    email: header.email,
+    addressLines: header.addressLines,
+    taxId: header.taxId,
     welcomeNote: AppStrings.receiptWelcomeNote,
   );
 
@@ -129,20 +128,18 @@ Future<void> showReceiptPreviewDialog(
 
 /// Sends an order receipt straight to the connected system printer.
 Future<void> printReceiptForOrder(WidgetRef ref, Order order) {
-  final profile = ref.read(businessProfileProvider);
+  final header = ref.read(receiptHeaderProvider);
   final receiptNumber =
       '${ref.read(receiptPrefixProvider)}${order.receiptSuffix}';
   final lines = buildThermalReceipt(
     order: order,
-    storeName: profile?.name ?? ref.read(storeNameProvider),
+    storeName: header.businessName,
+    locationName: header.locationName,
     receiptNumber: receiptNumber,
-    phone: profile?.phone,
-    email: profile?.email,
-    addressLines: [
-      if (profile != null && profile.hasAddress)
-        ...profile.formattedAddress.split('\n'),
-    ],
-    taxId: profile?.taxId,
+    phone: header.phone,
+    email: header.email,
+    addressLines: header.addressLines,
+    taxId: header.taxId,
     welcomeNote: AppStrings.receiptWelcomeNote,
   );
   return const ThermalPrinterService().printDocument(

@@ -14,6 +14,7 @@ from app.api.v1.endpoints import (
     other_incomes,
     reports,
     sales,
+    tills,
     void_refund,
 )
 from app.core.config import get_settings
@@ -65,3 +66,4 @@ app.include_router(other_expenses.router, prefix="/api/v1")
 app.include_router(other_incomes.router, prefix="/api/v1")
 app.include_router(finance_attachments.router, prefix="/api/v1")
 app.include_router(customers.router, prefix="/api/v1")
+app.include_router(tills.router, prefix="/api/v1")

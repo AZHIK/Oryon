@@ -11,6 +11,7 @@ import 'thermal_receipt.dart';
 List<ThermalLine> buildThermalCoupon({
   required Order order,
   required String storeName,
+  String? locationName,
   String? phone,
   List<String> addressLines = const [],
   int lineWidth = ThermalReceipt.lineWidth,
@@ -22,6 +23,13 @@ List<ThermalLine> buildThermalCoupon({
     lines.add(
       ThermalLine.text(wrapped, align: ThermalAlign.center, bold: true),
     );
+  }
+  if (locationName != null) {
+    for (final wrapped in wrapThermalText(locationName, lineWidth)) {
+      lines.add(
+        ThermalLine.text(wrapped, align: ThermalAlign.center, bold: true),
+      );
+    }
   }
   for (final address in addressLines) {
     for (final wrapped in wrapThermalText(address, lineWidth)) {

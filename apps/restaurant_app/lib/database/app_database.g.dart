@@ -845,6 +845,26 @@ class $DeviceConfigTable extends DeviceConfig
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _tillIdMeta = const VerificationMeta('tillId');
+  @override
+  late final GeneratedColumn<String> tillId = GeneratedColumn<String>(
+    'till_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _orderLetterMeta = const VerificationMeta(
+    'orderLetter',
+  );
+  @override
+  late final GeneratedColumn<String> orderLetter = GeneratedColumn<String>(
+    'order_letter',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _provisionedAtMeta = const VerificationMeta(
     'provisionedAt',
   );
@@ -875,6 +895,8 @@ class $DeviceConfigTable extends DeviceConfig
     businessLocationId,
     businessName,
     deviceLabel,
+    tillId,
+    orderLetter,
     provisionedAt,
     updatedAt,
   ];
@@ -932,6 +954,21 @@ class $DeviceConfigTable extends DeviceConfig
         ),
       );
     }
+    if (data.containsKey('till_id')) {
+      context.handle(
+        _tillIdMeta,
+        tillId.isAcceptableOrUnknown(data['till_id']!, _tillIdMeta),
+      );
+    }
+    if (data.containsKey('order_letter')) {
+      context.handle(
+        _orderLetterMeta,
+        orderLetter.isAcceptableOrUnknown(
+          data['order_letter']!,
+          _orderLetterMeta,
+        ),
+      );
+    }
     if (data.containsKey('provisioned_at')) {
       context.handle(
         _provisionedAtMeta,
@@ -980,6 +1017,14 @@ class $DeviceConfigTable extends DeviceConfig
         DriftSqlType.string,
         data['${effectivePrefix}device_label'],
       ),
+      tillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}till_id'],
+      ),
+      orderLetter: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_letter'],
+      ),
       provisionedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}provisioned_at'],
@@ -1014,6 +1059,14 @@ class DeviceConfigData extends DataClass
   /// Optional device label (e.g., "Front counter").
   final String? deviceLabel;
 
+  /// This device's own id, sent to POS Service to get [orderLetter].
+  final String? tillId;
+
+  /// The letter in this device's order numbers ("A" in ORD-A-0042), given by
+  /// the server so no other device in the business has it. Null until the
+  /// first time the device is online.
+  final String? orderLetter;
+
   /// When this device was provisioned.
   final DateTime provisionedAt;
 
@@ -1025,6 +1078,8 @@ class DeviceConfigData extends DataClass
     required this.businessLocationId,
     required this.businessName,
     this.deviceLabel,
+    this.tillId,
+    this.orderLetter,
     required this.provisionedAt,
     required this.updatedAt,
   });
@@ -1037,6 +1092,12 @@ class DeviceConfigData extends DataClass
     map['business_name'] = Variable<String>(businessName);
     if (!nullToAbsent || deviceLabel != null) {
       map['device_label'] = Variable<String>(deviceLabel);
+    }
+    if (!nullToAbsent || tillId != null) {
+      map['till_id'] = Variable<String>(tillId);
+    }
+    if (!nullToAbsent || orderLetter != null) {
+      map['order_letter'] = Variable<String>(orderLetter);
     }
     map['provisioned_at'] = Variable<DateTime>(provisionedAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -1052,6 +1113,12 @@ class DeviceConfigData extends DataClass
       deviceLabel: deviceLabel == null && nullToAbsent
           ? const Value.absent()
           : Value(deviceLabel),
+      tillId: tillId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tillId),
+      orderLetter: orderLetter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(orderLetter),
       provisionedAt: Value(provisionedAt),
       updatedAt: Value(updatedAt),
     );
@@ -1070,6 +1137,8 @@ class DeviceConfigData extends DataClass
       ),
       businessName: serializer.fromJson<String>(json['businessName']),
       deviceLabel: serializer.fromJson<String?>(json['deviceLabel']),
+      tillId: serializer.fromJson<String?>(json['tillId']),
+      orderLetter: serializer.fromJson<String?>(json['orderLetter']),
       provisionedAt: serializer.fromJson<DateTime>(json['provisionedAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -1083,6 +1152,8 @@ class DeviceConfigData extends DataClass
       'businessLocationId': serializer.toJson<String>(businessLocationId),
       'businessName': serializer.toJson<String>(businessName),
       'deviceLabel': serializer.toJson<String?>(deviceLabel),
+      'tillId': serializer.toJson<String?>(tillId),
+      'orderLetter': serializer.toJson<String?>(orderLetter),
       'provisionedAt': serializer.toJson<DateTime>(provisionedAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -1094,6 +1165,8 @@ class DeviceConfigData extends DataClass
     String? businessLocationId,
     String? businessName,
     Value<String?> deviceLabel = const Value.absent(),
+    Value<String?> tillId = const Value.absent(),
+    Value<String?> orderLetter = const Value.absent(),
     DateTime? provisionedAt,
     DateTime? updatedAt,
   }) => DeviceConfigData(
@@ -1102,6 +1175,8 @@ class DeviceConfigData extends DataClass
     businessLocationId: businessLocationId ?? this.businessLocationId,
     businessName: businessName ?? this.businessName,
     deviceLabel: deviceLabel.present ? deviceLabel.value : this.deviceLabel,
+    tillId: tillId.present ? tillId.value : this.tillId,
+    orderLetter: orderLetter.present ? orderLetter.value : this.orderLetter,
     provisionedAt: provisionedAt ?? this.provisionedAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -1120,6 +1195,10 @@ class DeviceConfigData extends DataClass
       deviceLabel: data.deviceLabel.present
           ? data.deviceLabel.value
           : this.deviceLabel,
+      tillId: data.tillId.present ? data.tillId.value : this.tillId,
+      orderLetter: data.orderLetter.present
+          ? data.orderLetter.value
+          : this.orderLetter,
       provisionedAt: data.provisionedAt.present
           ? data.provisionedAt.value
           : this.provisionedAt,
@@ -1135,6 +1214,8 @@ class DeviceConfigData extends DataClass
           ..write('businessLocationId: $businessLocationId, ')
           ..write('businessName: $businessName, ')
           ..write('deviceLabel: $deviceLabel, ')
+          ..write('tillId: $tillId, ')
+          ..write('orderLetter: $orderLetter, ')
           ..write('provisionedAt: $provisionedAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1148,6 +1229,8 @@ class DeviceConfigData extends DataClass
     businessLocationId,
     businessName,
     deviceLabel,
+    tillId,
+    orderLetter,
     provisionedAt,
     updatedAt,
   );
@@ -1160,6 +1243,8 @@ class DeviceConfigData extends DataClass
           other.businessLocationId == this.businessLocationId &&
           other.businessName == this.businessName &&
           other.deviceLabel == this.deviceLabel &&
+          other.tillId == this.tillId &&
+          other.orderLetter == this.orderLetter &&
           other.provisionedAt == this.provisionedAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -1170,6 +1255,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
   final Value<String> businessLocationId;
   final Value<String> businessName;
   final Value<String?> deviceLabel;
+  final Value<String?> tillId;
+  final Value<String?> orderLetter;
   final Value<DateTime> provisionedAt;
   final Value<DateTime> updatedAt;
   const DeviceConfigCompanion({
@@ -1178,6 +1265,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
     this.businessLocationId = const Value.absent(),
     this.businessName = const Value.absent(),
     this.deviceLabel = const Value.absent(),
+    this.tillId = const Value.absent(),
+    this.orderLetter = const Value.absent(),
     this.provisionedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -1187,6 +1276,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
     required String businessLocationId,
     required String businessName,
     this.deviceLabel = const Value.absent(),
+    this.tillId = const Value.absent(),
+    this.orderLetter = const Value.absent(),
     required DateTime provisionedAt,
     required DateTime updatedAt,
   }) : businessId = Value(businessId),
@@ -1200,6 +1291,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
     Expression<String>? businessLocationId,
     Expression<String>? businessName,
     Expression<String>? deviceLabel,
+    Expression<String>? tillId,
+    Expression<String>? orderLetter,
     Expression<DateTime>? provisionedAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -1210,6 +1303,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
         'business_location_id': businessLocationId,
       if (businessName != null) 'business_name': businessName,
       if (deviceLabel != null) 'device_label': deviceLabel,
+      if (tillId != null) 'till_id': tillId,
+      if (orderLetter != null) 'order_letter': orderLetter,
       if (provisionedAt != null) 'provisioned_at': provisionedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -1221,6 +1316,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
     Value<String>? businessLocationId,
     Value<String>? businessName,
     Value<String?>? deviceLabel,
+    Value<String?>? tillId,
+    Value<String?>? orderLetter,
     Value<DateTime>? provisionedAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -1230,6 +1327,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
       businessLocationId: businessLocationId ?? this.businessLocationId,
       businessName: businessName ?? this.businessName,
       deviceLabel: deviceLabel ?? this.deviceLabel,
+      tillId: tillId ?? this.tillId,
+      orderLetter: orderLetter ?? this.orderLetter,
       provisionedAt: provisionedAt ?? this.provisionedAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -1253,6 +1352,12 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
     if (deviceLabel.present) {
       map['device_label'] = Variable<String>(deviceLabel.value);
     }
+    if (tillId.present) {
+      map['till_id'] = Variable<String>(tillId.value);
+    }
+    if (orderLetter.present) {
+      map['order_letter'] = Variable<String>(orderLetter.value);
+    }
     if (provisionedAt.present) {
       map['provisioned_at'] = Variable<DateTime>(provisionedAt.value);
     }
@@ -1270,6 +1375,8 @@ class DeviceConfigCompanion extends UpdateCompanion<DeviceConfigData> {
           ..write('businessLocationId: $businessLocationId, ')
           ..write('businessName: $businessName, ')
           ..write('deviceLabel: $deviceLabel, ')
+          ..write('tillId: $tillId, ')
+          ..write('orderLetter: $orderLetter, ')
           ..write('provisionedAt: $provisionedAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1457,6 +1564,17 @@ class $PendingSalesTable extends PendingSales
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _taxRateMeta = const VerificationMeta(
+    'taxRate',
+  );
+  @override
+  late final GeneratedColumn<double> taxRate = GeneratedColumn<double>(
+    'tax_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncStatusMeta = const VerificationMeta(
     'syncStatus',
   );
@@ -1544,6 +1662,7 @@ class $PendingSalesTable extends PendingSales
     serverName,
     tableLabel,
     orderType,
+    taxRate,
     syncStatus,
     syncError,
     syncAttemptCount,
@@ -1672,6 +1791,12 @@ class $PendingSalesTable extends PendingSales
         orderType.isAcceptableOrUnknown(data['order_type']!, _orderTypeMeta),
       );
     }
+    if (data.containsKey('tax_rate')) {
+      context.handle(
+        _taxRateMeta,
+        taxRate.isAcceptableOrUnknown(data['tax_rate']!, _taxRateMeta),
+      );
+    }
     if (data.containsKey('sync_status')) {
       context.handle(
         _syncStatusMeta,
@@ -1793,6 +1918,10 @@ class $PendingSalesTable extends PendingSales
         DriftSqlType.string,
         data['${effectivePrefix}order_type'],
       ),
+      taxRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}tax_rate'],
+      ),
       syncStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
@@ -1888,6 +2017,10 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
   /// `OrderType.name`.
   final String? orderType;
 
+  /// Tax rate charged at the till, so an unsent sale shows its real total.
+  /// The server applies its own rate. Null on sales from before schema v17.
+  final double? taxRate;
+
   /// Local sync state: `pending`, `syncing`, `failed`, `synced`.
   /// `syncing` is a row-claim marker used for cross-isolate concurrency safety.
   final String syncStatus;
@@ -1923,6 +2056,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     this.serverName,
     this.tableLabel,
     this.orderType,
+    this.taxRate,
     required this.syncStatus,
     this.syncError,
     required this.syncAttemptCount,
@@ -1972,6 +2106,9 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     }
     if (!nullToAbsent || orderType != null) {
       map['order_type'] = Variable<String>(orderType);
+    }
+    if (!nullToAbsent || taxRate != null) {
+      map['tax_rate'] = Variable<double>(taxRate);
     }
     map['sync_status'] = Variable<String>(syncStatus);
     if (!nullToAbsent || syncError != null) {
@@ -2024,6 +2161,9 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
       orderType: orderType == null && nullToAbsent
           ? const Value.absent()
           : Value(orderType),
+      taxRate: taxRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taxRate),
       syncStatus: Value(syncStatus),
       syncError: syncError == null && nullToAbsent
           ? const Value.absent()
@@ -2063,6 +2203,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
       serverName: serializer.fromJson<String?>(json['serverName']),
       tableLabel: serializer.fromJson<String?>(json['tableLabel']),
       orderType: serializer.fromJson<String?>(json['orderType']),
+      taxRate: serializer.fromJson<double?>(json['taxRate']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       syncError: serializer.fromJson<String?>(json['syncError']),
       syncAttemptCount: serializer.fromJson<int>(json['syncAttemptCount']),
@@ -2091,6 +2232,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
       'serverName': serializer.toJson<String?>(serverName),
       'tableLabel': serializer.toJson<String?>(tableLabel),
       'orderType': serializer.toJson<String?>(orderType),
+      'taxRate': serializer.toJson<double?>(taxRate),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'syncError': serializer.toJson<String?>(syncError),
       'syncAttemptCount': serializer.toJson<int>(syncAttemptCount),
@@ -2117,6 +2259,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     Value<String?> serverName = const Value.absent(),
     Value<String?> tableLabel = const Value.absent(),
     Value<String?> orderType = const Value.absent(),
+    Value<double?> taxRate = const Value.absent(),
     String? syncStatus,
     Value<String?> syncError = const Value.absent(),
     int? syncAttemptCount,
@@ -2146,6 +2289,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     serverName: serverName.present ? serverName.value : this.serverName,
     tableLabel: tableLabel.present ? tableLabel.value : this.tableLabel,
     orderType: orderType.present ? orderType.value : this.orderType,
+    taxRate: taxRate.present ? taxRate.value : this.taxRate,
     syncStatus: syncStatus ?? this.syncStatus,
     syncError: syncError.present ? syncError.value : this.syncError,
     syncAttemptCount: syncAttemptCount ?? this.syncAttemptCount,
@@ -2197,6 +2341,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
           ? data.tableLabel.value
           : this.tableLabel,
       orderType: data.orderType.present ? data.orderType.value : this.orderType,
+      taxRate: data.taxRate.present ? data.taxRate.value : this.taxRate,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
@@ -2231,6 +2376,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
           ..write('serverName: $serverName, ')
           ..write('tableLabel: $tableLabel, ')
           ..write('orderType: $orderType, ')
+          ..write('taxRate: $taxRate, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('syncError: $syncError, ')
           ..write('syncAttemptCount: $syncAttemptCount, ')
@@ -2259,6 +2405,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
     serverName,
     tableLabel,
     orderType,
+    taxRate,
     syncStatus,
     syncError,
     syncAttemptCount,
@@ -2286,6 +2433,7 @@ class PendingSale extends DataClass implements Insertable<PendingSale> {
           other.serverName == this.serverName &&
           other.tableLabel == this.tableLabel &&
           other.orderType == this.orderType &&
+          other.taxRate == this.taxRate &&
           other.syncStatus == this.syncStatus &&
           other.syncError == this.syncError &&
           other.syncAttemptCount == this.syncAttemptCount &&
@@ -2311,6 +2459,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
   final Value<String?> serverName;
   final Value<String?> tableLabel;
   final Value<String?> orderType;
+  final Value<double?> taxRate;
   final Value<String> syncStatus;
   final Value<String?> syncError;
   final Value<int> syncAttemptCount;
@@ -2334,6 +2483,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     this.serverName = const Value.absent(),
     this.tableLabel = const Value.absent(),
     this.orderType = const Value.absent(),
+    this.taxRate = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.syncError = const Value.absent(),
     this.syncAttemptCount = const Value.absent(),
@@ -2358,6 +2508,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     this.serverName = const Value.absent(),
     this.tableLabel = const Value.absent(),
     this.orderType = const Value.absent(),
+    this.taxRate = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.syncError = const Value.absent(),
     this.syncAttemptCount = const Value.absent(),
@@ -2387,6 +2538,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     Expression<String>? serverName,
     Expression<String>? tableLabel,
     Expression<String>? orderType,
+    Expression<double>? taxRate,
     Expression<String>? syncStatus,
     Expression<String>? syncError,
     Expression<int>? syncAttemptCount,
@@ -2412,6 +2564,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
       if (serverName != null) 'server_name': serverName,
       if (tableLabel != null) 'table_label': tableLabel,
       if (orderType != null) 'order_type': orderType,
+      if (taxRate != null) 'tax_rate': taxRate,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (syncError != null) 'sync_error': syncError,
       if (syncAttemptCount != null) 'sync_attempt_count': syncAttemptCount,
@@ -2438,6 +2591,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     Value<String?>? serverName,
     Value<String?>? tableLabel,
     Value<String?>? orderType,
+    Value<double?>? taxRate,
     Value<String>? syncStatus,
     Value<String?>? syncError,
     Value<int>? syncAttemptCount,
@@ -2462,6 +2616,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
       serverName: serverName ?? this.serverName,
       tableLabel: tableLabel ?? this.tableLabel,
       orderType: orderType ?? this.orderType,
+      taxRate: taxRate ?? this.taxRate,
       syncStatus: syncStatus ?? this.syncStatus,
       syncError: syncError ?? this.syncError,
       syncAttemptCount: syncAttemptCount ?? this.syncAttemptCount,
@@ -2528,6 +2683,9 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
     if (orderType.present) {
       map['order_type'] = Variable<String>(orderType.value);
     }
+    if (taxRate.present) {
+      map['tax_rate'] = Variable<double>(taxRate.value);
+    }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
@@ -2568,6 +2726,7 @@ class PendingSalesCompanion extends UpdateCompanion<PendingSale> {
           ..write('serverName: $serverName, ')
           ..write('tableLabel: $tableLabel, ')
           ..write('orderType: $orderType, ')
+          ..write('taxRate: $taxRate, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('syncError: $syncError, ')
           ..write('syncAttemptCount: $syncAttemptCount, ')
@@ -5678,6 +5837,17 @@ class $CachedSalesTable extends CachedSales
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _orderNumberMeta = const VerificationMeta(
+    'orderNumber',
+  );
+  @override
+  late final GeneratedColumn<String> orderNumber = GeneratedColumn<String>(
+    'order_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -5839,6 +6009,7 @@ class $CachedSalesTable extends CachedSales
     businessId,
     storeId,
     clientSaleId,
+    orderNumber,
     status,
     subtotal,
     discountAmount,
@@ -5898,6 +6069,15 @@ class $CachedSalesTable extends CachedSales
       );
     } else if (isInserting) {
       context.missing(_clientSaleIdMeta);
+    }
+    if (data.containsKey('order_number')) {
+      context.handle(
+        _orderNumberMeta,
+        orderNumber.isAcceptableOrUnknown(
+          data['order_number']!,
+          _orderNumberMeta,
+        ),
+      );
     }
     if (data.containsKey('status')) {
       context.handle(
@@ -6011,6 +6191,10 @@ class $CachedSalesTable extends CachedSales
         DriftSqlType.string,
         data['${effectivePrefix}client_sale_id'],
       )!,
+      orderNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_number'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -6110,6 +6294,10 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
   /// Client-generated idempotency key this sale was created from.
   final String clientSaleId;
 
+  /// What people call the sale ("ORD-A-0042"), as numbered by the device that
+  /// made it. Null for sales sent before numbers were.
+  final String? orderNumber;
+
   /// Sale status: `completed`, `voided`, or `refunded`.
   final String status;
   final Decimal subtotal;
@@ -6147,6 +6335,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
     required this.businessId,
     required this.storeId,
     required this.clientSaleId,
+    this.orderNumber,
     required this.status,
     required this.subtotal,
     required this.discountAmount,
@@ -6170,6 +6359,9 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
     map['business_id'] = Variable<String>(businessId);
     map['store_id'] = Variable<String>(storeId);
     map['client_sale_id'] = Variable<String>(clientSaleId);
+    if (!nullToAbsent || orderNumber != null) {
+      map['order_number'] = Variable<String>(orderNumber);
+    }
     map['status'] = Variable<String>(status);
     {
       map['subtotal'] = Variable<String>(
@@ -6220,6 +6412,9 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
       businessId: Value(businessId),
       storeId: Value(storeId),
       clientSaleId: Value(clientSaleId),
+      orderNumber: orderNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(orderNumber),
       status: Value(status),
       subtotal: Value(subtotal),
       discountAmount: Value(discountAmount),
@@ -6258,6 +6453,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
       businessId: serializer.fromJson<String>(json['businessId']),
       storeId: serializer.fromJson<String>(json['storeId']),
       clientSaleId: serializer.fromJson<String>(json['clientSaleId']),
+      orderNumber: serializer.fromJson<String?>(json['orderNumber']),
       status: serializer.fromJson<String>(json['status']),
       subtotal: serializer.fromJson<Decimal>(json['subtotal']),
       discountAmount: serializer.fromJson<Decimal>(json['discountAmount']),
@@ -6285,6 +6481,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
       'businessId': serializer.toJson<String>(businessId),
       'storeId': serializer.toJson<String>(storeId),
       'clientSaleId': serializer.toJson<String>(clientSaleId),
+      'orderNumber': serializer.toJson<String?>(orderNumber),
       'status': serializer.toJson<String>(status),
       'subtotal': serializer.toJson<Decimal>(subtotal),
       'discountAmount': serializer.toJson<Decimal>(discountAmount),
@@ -6308,6 +6505,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
     String? businessId,
     String? storeId,
     String? clientSaleId,
+    Value<String?> orderNumber = const Value.absent(),
     String? status,
     Decimal? subtotal,
     Decimal? discountAmount,
@@ -6328,6 +6526,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
     businessId: businessId ?? this.businessId,
     storeId: storeId ?? this.storeId,
     clientSaleId: clientSaleId ?? this.clientSaleId,
+    orderNumber: orderNumber.present ? orderNumber.value : this.orderNumber,
     status: status ?? this.status,
     subtotal: subtotal ?? this.subtotal,
     discountAmount: discountAmount ?? this.discountAmount,
@@ -6356,6 +6555,9 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
       clientSaleId: data.clientSaleId.present
           ? data.clientSaleId.value
           : this.clientSaleId,
+      orderNumber: data.orderNumber.present
+          ? data.orderNumber.value
+          : this.orderNumber,
       status: data.status.present ? data.status.value : this.status,
       subtotal: data.subtotal.present ? data.subtotal.value : this.subtotal,
       discountAmount: data.discountAmount.present
@@ -6395,6 +6597,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
           ..write('businessId: $businessId, ')
           ..write('storeId: $storeId, ')
           ..write('clientSaleId: $clientSaleId, ')
+          ..write('orderNumber: $orderNumber, ')
           ..write('status: $status, ')
           ..write('subtotal: $subtotal, ')
           ..write('discountAmount: $discountAmount, ')
@@ -6420,6 +6623,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
     businessId,
     storeId,
     clientSaleId,
+    orderNumber,
     status,
     subtotal,
     discountAmount,
@@ -6444,6 +6648,7 @@ class CachedSale extends DataClass implements Insertable<CachedSale> {
           other.businessId == this.businessId &&
           other.storeId == this.storeId &&
           other.clientSaleId == this.clientSaleId &&
+          other.orderNumber == this.orderNumber &&
           other.status == this.status &&
           other.subtotal == this.subtotal &&
           other.discountAmount == this.discountAmount &&
@@ -6466,6 +6671,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
   final Value<String> businessId;
   final Value<String> storeId;
   final Value<String> clientSaleId;
+  final Value<String?> orderNumber;
   final Value<String> status;
   final Value<Decimal> subtotal;
   final Value<Decimal> discountAmount;
@@ -6487,6 +6693,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
     this.businessId = const Value.absent(),
     this.storeId = const Value.absent(),
     this.clientSaleId = const Value.absent(),
+    this.orderNumber = const Value.absent(),
     this.status = const Value.absent(),
     this.subtotal = const Value.absent(),
     this.discountAmount = const Value.absent(),
@@ -6509,6 +6716,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
     required String businessId,
     required String storeId,
     required String clientSaleId,
+    this.orderNumber = const Value.absent(),
     required String status,
     required Decimal subtotal,
     required Decimal discountAmount,
@@ -6544,6 +6752,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
     Expression<String>? businessId,
     Expression<String>? storeId,
     Expression<String>? clientSaleId,
+    Expression<String>? orderNumber,
     Expression<String>? status,
     Expression<String>? subtotal,
     Expression<String>? discountAmount,
@@ -6566,6 +6775,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
       if (businessId != null) 'business_id': businessId,
       if (storeId != null) 'store_id': storeId,
       if (clientSaleId != null) 'client_sale_id': clientSaleId,
+      if (orderNumber != null) 'order_number': orderNumber,
       if (status != null) 'status': status,
       if (subtotal != null) 'subtotal': subtotal,
       if (discountAmount != null) 'discount_amount': discountAmount,
@@ -6591,6 +6801,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
     Value<String>? businessId,
     Value<String>? storeId,
     Value<String>? clientSaleId,
+    Value<String?>? orderNumber,
     Value<String>? status,
     Value<Decimal>? subtotal,
     Value<Decimal>? discountAmount,
@@ -6613,6 +6824,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
       businessId: businessId ?? this.businessId,
       storeId: storeId ?? this.storeId,
       clientSaleId: clientSaleId ?? this.clientSaleId,
+      orderNumber: orderNumber ?? this.orderNumber,
       status: status ?? this.status,
       subtotal: subtotal ?? this.subtotal,
       discountAmount: discountAmount ?? this.discountAmount,
@@ -6646,6 +6858,9 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
     }
     if (clientSaleId.present) {
       map['client_sale_id'] = Variable<String>(clientSaleId.value);
+    }
+    if (orderNumber.present) {
+      map['order_number'] = Variable<String>(orderNumber.value);
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
@@ -6713,6 +6928,7 @@ class CachedSalesCompanion extends UpdateCompanion<CachedSale> {
           ..write('businessId: $businessId, ')
           ..write('storeId: $storeId, ')
           ..write('clientSaleId: $clientSaleId, ')
+          ..write('orderNumber: $orderNumber, ')
           ..write('status: $status, ')
           ..write('subtotal: $subtotal, ')
           ..write('discountAmount: $discountAmount, ')
@@ -7635,7 +7851,7 @@ class PendingVoidsRefund extends DataClass
   /// Client-side idempotency key (UUID v4, unique).
   final String clientActionId;
 
-  /// The already-synced sale this action applies to.
+  /// The sale this action applies to.
   final String saleId;
 
   /// Requested new status: `voided` or `refunded`.
@@ -17615,6 +17831,8 @@ typedef $$DeviceConfigTableCreateCompanionBuilder =
       required String businessLocationId,
       required String businessName,
       Value<String?> deviceLabel,
+      Value<String?> tillId,
+      Value<String?> orderLetter,
       required DateTime provisionedAt,
       required DateTime updatedAt,
     });
@@ -17625,6 +17843,8 @@ typedef $$DeviceConfigTableUpdateCompanionBuilder =
       Value<String> businessLocationId,
       Value<String> businessName,
       Value<String?> deviceLabel,
+      Value<String?> tillId,
+      Value<String?> orderLetter,
       Value<DateTime> provisionedAt,
       Value<DateTime> updatedAt,
     });
@@ -17660,6 +17880,16 @@ class $$DeviceConfigTableFilterComposer
 
   ColumnFilters<String> get deviceLabel => $composableBuilder(
     column: $table.deviceLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tillId => $composableBuilder(
+    column: $table.tillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderLetter => $composableBuilder(
+    column: $table.orderLetter,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17708,6 +17938,16 @@ class $$DeviceConfigTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tillId => $composableBuilder(
+    column: $table.tillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderLetter => $composableBuilder(
+    column: $table.orderLetter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get provisionedAt => $composableBuilder(
     column: $table.provisionedAt,
     builder: (column) => ColumnOrderings(column),
@@ -17748,6 +17988,14 @@ class $$DeviceConfigTableAnnotationComposer
 
   GeneratedColumn<String> get deviceLabel => $composableBuilder(
     column: $table.deviceLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tillId =>
+      $composableBuilder(column: $table.tillId, builder: (column) => column);
+
+  GeneratedColumn<String> get orderLetter => $composableBuilder(
+    column: $table.orderLetter,
     builder: (column) => column,
   );
 
@@ -17796,6 +18044,8 @@ class $$DeviceConfigTableTableManager
                 Value<String> businessLocationId = const Value.absent(),
                 Value<String> businessName = const Value.absent(),
                 Value<String?> deviceLabel = const Value.absent(),
+                Value<String?> tillId = const Value.absent(),
+                Value<String?> orderLetter = const Value.absent(),
                 Value<DateTime> provisionedAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => DeviceConfigCompanion(
@@ -17804,6 +18054,8 @@ class $$DeviceConfigTableTableManager
                 businessLocationId: businessLocationId,
                 businessName: businessName,
                 deviceLabel: deviceLabel,
+                tillId: tillId,
+                orderLetter: orderLetter,
                 provisionedAt: provisionedAt,
                 updatedAt: updatedAt,
               ),
@@ -17814,6 +18066,8 @@ class $$DeviceConfigTableTableManager
                 required String businessLocationId,
                 required String businessName,
                 Value<String?> deviceLabel = const Value.absent(),
+                Value<String?> tillId = const Value.absent(),
+                Value<String?> orderLetter = const Value.absent(),
                 required DateTime provisionedAt,
                 required DateTime updatedAt,
               }) => DeviceConfigCompanion.insert(
@@ -17822,6 +18076,8 @@ class $$DeviceConfigTableTableManager
                 businessLocationId: businessLocationId,
                 businessName: businessName,
                 deviceLabel: deviceLabel,
+                tillId: tillId,
+                orderLetter: orderLetter,
                 provisionedAt: provisionedAt,
                 updatedAt: updatedAt,
               ),
@@ -17868,6 +18124,7 @@ typedef $$PendingSalesTableCreateCompanionBuilder =
       Value<String?> serverName,
       Value<String?> tableLabel,
       Value<String?> orderType,
+      Value<double?> taxRate,
       Value<String> syncStatus,
       Value<String?> syncError,
       Value<int> syncAttemptCount,
@@ -17893,6 +18150,7 @@ typedef $$PendingSalesTableUpdateCompanionBuilder =
       Value<String?> serverName,
       Value<String?> tableLabel,
       Value<String?> orderType,
+      Value<double?> taxRate,
       Value<String> syncStatus,
       Value<String?> syncError,
       Value<int> syncAttemptCount,
@@ -18050,6 +18308,11 @@ class $$PendingSalesTableFilterComposer
 
   ColumnFilters<String> get orderType => $composableBuilder(
     column: $table.orderType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get taxRate => $composableBuilder(
+    column: $table.taxRate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18223,6 +18486,11 @@ class $$PendingSalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get taxRate => $composableBuilder(
+    column: $table.taxRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
@@ -18336,6 +18604,9 @@ class $$PendingSalesTableAnnotationComposer
 
   GeneratedColumn<String> get orderType =>
       $composableBuilder(column: $table.orderType, builder: (column) => column);
+
+  GeneratedColumn<double> get taxRate =>
+      $composableBuilder(column: $table.taxRate, builder: (column) => column);
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
@@ -18461,6 +18732,7 @@ class $$PendingSalesTableTableManager
                 Value<String?> serverName = const Value.absent(),
                 Value<String?> tableLabel = const Value.absent(),
                 Value<String?> orderType = const Value.absent(),
+                Value<double?> taxRate = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
                 Value<int> syncAttemptCount = const Value.absent(),
@@ -18484,6 +18756,7 @@ class $$PendingSalesTableTableManager
                 serverName: serverName,
                 tableLabel: tableLabel,
                 orderType: orderType,
+                taxRate: taxRate,
                 syncStatus: syncStatus,
                 syncError: syncError,
                 syncAttemptCount: syncAttemptCount,
@@ -18509,6 +18782,7 @@ class $$PendingSalesTableTableManager
                 Value<String?> serverName = const Value.absent(),
                 Value<String?> tableLabel = const Value.absent(),
                 Value<String?> orderType = const Value.absent(),
+                Value<double?> taxRate = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<String?> syncError = const Value.absent(),
                 Value<int> syncAttemptCount = const Value.absent(),
@@ -18532,6 +18806,7 @@ class $$PendingSalesTableTableManager
                 serverName: serverName,
                 tableLabel: tableLabel,
                 orderType: orderType,
+                taxRate: taxRate,
                 syncStatus: syncStatus,
                 syncError: syncError,
                 syncAttemptCount: syncAttemptCount,
@@ -20370,6 +20645,7 @@ typedef $$CachedSalesTableCreateCompanionBuilder =
       required String businessId,
       required String storeId,
       required String clientSaleId,
+      Value<String?> orderNumber,
       required String status,
       required Decimal subtotal,
       required Decimal discountAmount,
@@ -20393,6 +20669,7 @@ typedef $$CachedSalesTableUpdateCompanionBuilder =
       Value<String> businessId,
       Value<String> storeId,
       Value<String> clientSaleId,
+      Value<String?> orderNumber,
       Value<String> status,
       Value<Decimal> subtotal,
       Value<Decimal> discountAmount,
@@ -20466,6 +20743,11 @@ class $$CachedSalesTableFilterComposer
 
   ColumnFilters<String> get clientSaleId => $composableBuilder(
     column: $table.clientSaleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderNumber => $composableBuilder(
+    column: $table.orderNumber,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -20603,6 +20885,11 @@ class $$CachedSalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get orderNumber => $composableBuilder(
+    column: $table.orderNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -20701,6 +20988,11 @@ class $$CachedSalesTableAnnotationComposer
 
   GeneratedColumn<String> get clientSaleId => $composableBuilder(
     column: $table.clientSaleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get orderNumber => $composableBuilder(
+    column: $table.orderNumber,
     builder: (column) => column,
   );
 
@@ -20823,6 +21115,7 @@ class $$CachedSalesTableTableManager
                 Value<String> businessId = const Value.absent(),
                 Value<String> storeId = const Value.absent(),
                 Value<String> clientSaleId = const Value.absent(),
+                Value<String?> orderNumber = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<Decimal> subtotal = const Value.absent(),
                 Value<Decimal> discountAmount = const Value.absent(),
@@ -20844,6 +21137,7 @@ class $$CachedSalesTableTableManager
                 businessId: businessId,
                 storeId: storeId,
                 clientSaleId: clientSaleId,
+                orderNumber: orderNumber,
                 status: status,
                 subtotal: subtotal,
                 discountAmount: discountAmount,
@@ -20867,6 +21161,7 @@ class $$CachedSalesTableTableManager
                 required String businessId,
                 required String storeId,
                 required String clientSaleId,
+                Value<String?> orderNumber = const Value.absent(),
                 required String status,
                 required Decimal subtotal,
                 required Decimal discountAmount,
@@ -20888,6 +21183,7 @@ class $$CachedSalesTableTableManager
                 businessId: businessId,
                 storeId: storeId,
                 clientSaleId: clientSaleId,
+                orderNumber: orderNumber,
                 status: status,
                 subtotal: subtotal,
                 discountAmount: discountAmount,

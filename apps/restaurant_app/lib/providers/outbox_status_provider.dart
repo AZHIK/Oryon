@@ -26,6 +26,7 @@ const outboxStaleAfterHours = 24;
 class OutboxStatus {
   const OutboxStatus({
     this.pendingSales = 0,
+    this.pendingRefunds = 0,
     this.pendingExpenses = 0,
     this.pendingIncomes = 0,
     this.pendingCustomers = 0,
@@ -35,6 +36,7 @@ class OutboxStatus {
   });
 
   final int pendingSales;
+  final int pendingRefunds;
   final int pendingExpenses;
   final int pendingIncomes;
   final int pendingCustomers;
@@ -48,7 +50,11 @@ class OutboxStatus {
   static const idle = OutboxStatus();
 
   int get total =>
-      pendingSales + pendingExpenses + pendingIncomes + pendingCustomers;
+      pendingSales +
+      pendingRefunds +
+      pendingExpenses +
+      pendingIncomes +
+      pendingCustomers;
 
   bool get hasPending => total > 0;
 
@@ -120,6 +126,10 @@ final outboxStatusProvider = StreamProvider<OutboxStatus>((ref) {
                 (row) => row.syncStatus.isIn(const ['pending', 'failed']),
               ))
               .get(),
+          // A failed refund was refused for good, so it is not waiting.
+          (db.select(
+            db.pendingVoidsRefunds,
+          )..where((row) => row.syncStatus.equals('pending'))).get(),
         ]);
         final counts = [for (final rows in results) rows.length];
 
@@ -132,6 +142,7 @@ final outboxStatusProvider = StreamProvider<OutboxStatus>((ref) {
           pendingExpenses: counts[1],
           pendingIncomes: counts[2],
           pendingCustomers: counts[3],
+          pendingRefunds: counts[4],
           isSyncing:
               sales.isSyncing || finance.isSyncing || customers.isSyncing,
           lastError: error,

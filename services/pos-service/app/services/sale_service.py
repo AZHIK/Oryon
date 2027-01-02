@@ -257,6 +257,7 @@ async def _create_sale_internal(
         customer_id=sale_input.customer_id,
         occurred_at=sale_input.occurred_at,
         device_sequence=sale_input.device_sequence,
+        order_number=sale_input.order_number,
         is_time_suspect=is_time_suspect,
         order_type=order_type,
         courier_id=sale_input.courier_id,

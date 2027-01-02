@@ -299,7 +299,7 @@ abstract final class AppStrings {
   static String get printCoupon => L10n.t('printCoupon', 'Print coupon');
   static String get receiptPrintAction => L10n.t('receiptPrintAction', 'Print');
   static String get receiptScanHint =>
-      L10n.t('receiptScanHint', 'Scan to verify receipt');
+      L10n.t('receiptScanHint', 'Scan to view this receipt');
   static String get receiptWelcomeNote =>
       L10n.t('receiptWelcomeNote', 'Thank you, welcome again!');
   static String get cashReceived => L10n.t('cashReceived', 'Cash received');
@@ -562,7 +562,7 @@ abstract final class AppStrings {
   static String get locationExample => L10n.t('locationExample', 'Riverside');
   static String get addressLabel => L10n.t('addressLabel', 'Address');
   static String get addressExample =>
-      L10n.t('addressExample', '84 Riverside Walk, San Francisco');
+      L10n.t('addressExample', 'Samora Avenue, Posta');
   static String get phoneLabel => L10n.t('phoneLabel', 'Phone');
   static String get currencyLabel => L10n.t('currencyLabel', 'Currency');
   static String get currencyHelper =>
@@ -1860,6 +1860,17 @@ abstract final class AppStrings {
   );
   static String orderRefunded(String id) =>
       L10n.tp('orderRefunded', '{id} refunded', {'id': id});
+  static String refundQueued(String id) => L10n.tp(
+    'refundQueued',
+    '{id} refunded. It will be sent when the connection is back',
+    {'id': id},
+  );
+  static String refundFailed(String id) =>
+      L10n.tp('refundFailed', '{id} was not refunded', {'id': id});
+  static String get refundNeedsInternet => L10n.t(
+    'refundNeedsInternet',
+    'The server could not be reached. Check the internet and try again',
+  );
   static String get dateRangeFilter => L10n.t('dateRangeFilter', 'Date range');
   static String get paymentMethodFilter =>
       L10n.t('paymentMethodFilter', 'Payment method');
@@ -2305,7 +2316,6 @@ abstract final class AppStrings {
   static String refundDialogTitle(String id) => 'Refund $id?';
   static String refundDialogBody(String total, String method) =>
       '$total will be returned to $method and removed from today\'s takings.';
-  static String orderRefunded2(String id) => '$id refunded';
   static String orderNotFound(String id) => 'Order $id not found';
   static String get backToSales => L10n.t('backToSales', 'Back to sales');
 

@@ -16,6 +16,7 @@ import '../models/order.dart';
 import '../models/other_expense.dart';
 import '../models/table_query.dart';
 import '../sync/finance_entry_mapper.dart';
+import '../utils/date_range.dart';
 import 'database_providers.dart';
 import 'finance_api_provider.dart';
 import 'permissions_provider.dart';
@@ -341,7 +342,7 @@ class OtherExpenseFilters {
   bool matches(OtherExpense e) {
     if (categoryIds.isNotEmpty && !categoryIds.contains(e.categoryId)) return false;
     if (payments.isNotEmpty && !payments.contains(e.paymentType)) return false;
-    if (dateRange != null && (e.date.isBefore(dateRange!.start) || e.date.isAfter(dateRange!.end))) return false;
+    if (dateRange != null && !isWithinDays(dateRange!, e.date)) return false;
     return true;
   }
   OtherExpenseFilters copyWith({Set<String>? categoryIds, Set<PaymentType>? payments, DateTimeRange? dateRange, bool clearDateRange = false}) {

@@ -17,6 +17,9 @@ class PendingSaleDto {
   final String? customerId;
   final DateTime occurredAt;
   final int? deviceSequence;
+
+  /// The number on the receipt ("ORD-A-0042"), so every device shows it.
+  final String? orderNumber;
   final String? voidOrRefundReason;
 
   PendingSaleDto({
@@ -29,6 +32,7 @@ class PendingSaleDto {
     this.customerId,
     required this.occurredAt,
     this.deviceSequence,
+    this.orderNumber,
     this.voidOrRefundReason,
   });
 
@@ -48,6 +52,7 @@ class PendingSaleDto {
     // time on both ends; this is what actually makes that true on the wire.
     'occurred_at': occurredAt.toUtc().toIso8601String(),
     'device_sequence': deviceSequence,
+    'order_number': orderNumber,
     'void_or_refund_reason': voidOrRefundReason,
   };
 }

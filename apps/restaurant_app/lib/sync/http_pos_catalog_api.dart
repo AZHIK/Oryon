@@ -78,6 +78,7 @@ class HttpPosCatalogApi extends PosCatalogApi {
         businessId: sale['business_id'] as String,
         storeId: sale['store_id'] as String,
         clientSaleId: sale['client_sale_id'] as String,
+        orderNumber: sale['order_number'] as String?,
         status: sale['status'] as String,
         subtotal: Decimal.parse(sale['subtotal'].toString()),
         discountAmount: Decimal.parse(sale['discount_amount'].toString()),

@@ -23,6 +23,7 @@ from app.models.pos import (
     SaleLineItem,
     SaleStatus,
 )
+from app.models.tills import Till
 
 __all__ = [
     "Courier",
@@ -38,4 +39,5 @@ __all__ = [
     "Sale",
     "SaleLineItem",
     "SaleStatus",
+    "Till",
 ]

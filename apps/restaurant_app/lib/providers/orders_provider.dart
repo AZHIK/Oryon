@@ -13,6 +13,7 @@ import '../l10n/l10n.dart';
 import '../models/cart.dart';
 import '../models/order.dart';
 import '../models/order_totals.dart';
+import '../models/permission.dart';
 import '../models/table_query.dart';
 import '../services/pos_api_service.dart';
 import '../sync/customer_sync_service.dart';
@@ -21,14 +22,18 @@ import '../sync/pending_sale_writer.dart';
 import '../sync/sales_sync_service.dart';
 import '../sync/sync_service.dart';
 import '../utils/cogs.dart';
+import '../utils/order_number.dart';
+import 'auth_provider.dart';
 import 'customer_api_provider.dart';
 import 'database_providers.dart';
 import 'inventory_provider.dart';
 import 'permissions_provider.dart';
 import 'pos_api_provider.dart';
 import 'production_provider.dart';
+import 'settings_provider.dart';
 import 'sync_status_provider.dart';
 import 'table_query_provider.dart';
+import 'till_provider.dart';
 
 /// Sortable column keys. Constants rather than raw strings at the call sites,
 /// so the column config and the sort switch cannot drift apart.
@@ -41,6 +46,9 @@ abstract final class SalesSort {
   static const status = 'status';
   static const fulfillment = 'fulfillment';
 }
+
+/// Whether a refund has reached the server or is waiting on this device.
+enum RefundResult { sent, queued }
 
 /// Date windows offered by the header selector and the filter panel.
 enum SalesDateRange {
@@ -138,7 +146,32 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
       for (final row in pending) row.clientSaleId: row,
     };
 
-    return [
+    // Sales the server has not confirmed yet are still sales. Leaving them out
+    // made them vanish on the next launch or refresh.
+    final cachedClientIds = {for (final sale in sales) sale.clientSaleId};
+    final unsent = [
+      for (final row in pending)
+        if (!cachedClientIds.contains(row.clientSaleId)) row,
+    ];
+    final unsentIds = unsent.map((row) => row.id).toSet();
+    final unsentLines = <int, List<PendingSaleLineItem>>{};
+    if (unsentIds.isNotEmpty) {
+      final rows = await (db.select(db.pendingSaleLineItems)
+            ..where((row) => row.pendingSaleId.isIn(unsentIds)))
+          .get();
+      for (final line in rows) {
+        unsentLines.putIfAbsent(line.pendingSaleId, () => []).add(line);
+      }
+    }
+
+    final orders = [
+      for (final row in unsent)
+        orderFromPendingRow(
+          sale: row,
+          lines: unsentLines[row.id] ?? const [],
+          itemsById: itemsById,
+          fallbackTaxRate: ref.read(taxRateProvider),
+        ),
       for (final sale in sales)
         orderFromCachedRow(
           sale: sale,
@@ -148,6 +181,21 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
           local: localByClientSaleId[sale.clientSaleId],
         ),
     ];
+    // A queued refund counts from the moment it is made. Only one the server
+    // refused is ignored.
+    final refunds = {
+      for (final row in await (db.select(
+        db.pendingVoidsRefunds,
+      )..where((row) => row.syncStatus.equals('failed').not())).get())
+        row.saleId: orderStatusFromBackend(row.newStatus),
+    };
+    return [
+      for (final order in orders)
+        order.status == OrderStatus.paid &&
+                refunds.containsKey(order.clientSaleId)
+            ? order.copyWith(status: refunds[order.clientSaleId])
+            : order,
+    ]..sort((a, b) => b.placedAt.compareTo(a.placedAt));
   }
 
   /// Re-runs the background sync and waits for it — for the Sales screen's
@@ -157,6 +205,13 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
     final storeId = ref.read(currentStoreIdProvider);
     if (storeId == null) throw StateError('No active store context');
     state = const AsyncLoading<List<Order>>().copyWithPrevious(state);
+    try {
+      // Send anything still waiting first, so it comes back with the pull.
+      await ref.read(customerSyncServiceProvider).syncNow();
+      await ref.read(syncServiceProvider).syncNow();
+    } catch (_) {
+      // Each service records its own error; unsent sales stay in the list.
+    }
     await _sync.syncSales(storeId: storeId);
     state = AsyncData(await _loadFromCache(storeId));
   }
@@ -182,7 +237,10 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
   }) {
     final current = state.valueOrNull ?? const <Order>[];
     final order = Order.fromCart(
-      id: nextOrderId(current),
+      id: nextOrderId(
+        current,
+        letter: ref.read(tillLetterProvider).valueOrNull,
+      ),
       cart: cart,
       paymentType: paymentType,
       placedAt: DateTime.now(),
@@ -191,6 +249,7 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
       serverName: serverName,
       customerId: customerId,
       unitCosts: _saleTimeUnitCosts(cart),
+      clientSaleId: const Uuid().v4(),
     );
     state = AsyncData([order, ...current]);
 
@@ -258,38 +317,92 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
     unawaited(syncService.syncNow());
   }
 
-  Future<void> refund(String orderId, {required String reason}) =>
-      _voidOrRefund(orderId, OrderStatus.refunded, reason: reason);
+  Future<RefundResult> refund(Order order, {required String reason}) =>
+      _voidOrRefund(order, OrderStatus.refunded, reason: reason);
 
-  Future<void> voidOrder(String orderId, {required String reason}) =>
-      _voidOrRefund(orderId, OrderStatus.voided, reason: reason);
+  Future<RefundResult> voidOrder(Order order, {required String reason}) =>
+      _voidOrRefund(order, OrderStatus.voided, reason: reason);
 
-  /// Voids or refunds a sale through the real `void-or-refund` endpoint when
-  /// it has already synced (`serverSaleId` is set) and there's a store
-  /// context; otherwise falls back to a local-only status flip — an order
-  /// whose outbox write hasn't synced yet, same "no `catalogItemId` yet →
-  /// local-only" shape as `InventoryNotifier`'s write methods.
-  Future<void> _voidOrRefund(
-    String orderId,
+  /// Voids or refunds a sale.
+  ///
+  /// A sale whose server id is known goes straight to the `void-or-refund`
+  /// endpoint. Any other saved sale is queued on this device and sent once the
+  /// sale itself has reached the server, so the refund survives a restart.
+  /// Only an order that was never saved (no store context) is just flipped in
+  /// memory. Throws [PosApiException] when the server refuses.
+  Future<RefundResult> _voidOrRefund(
+    Order order,
     OrderStatus newStatus, {
     required String reason,
   }) async {
-    final order = _byId(orderId);
     final storeId = ref.read(currentStoreIdProvider);
+    final saleId = order.serverSaleId;
 
-    if (order == null || storeId == null || order.serverSaleId == null) {
-      _setStatus(orderId, newStatus);
-      return;
+    if (storeId != null && saleId != null) {
+      await _api.voidOrRefund(
+        businessId: _businessId,
+        saleId: saleId,
+        clientActionId: const Uuid().v4(),
+        newStatus: orderStatusToBackend(newStatus),
+        reason: reason,
+      );
+      await refresh();
+      return RefundResult.sent;
     }
 
-    await _api.voidOrRefund(
-      businessId: _businessId,
-      saleId: order.serverSaleId!,
-      clientActionId: const Uuid().v4(),
-      newStatus: orderStatusToBackend(newStatus),
-      reason: reason,
+    final db = ref.read(appDatabaseProvider);
+    final clientSaleId = order.clientSaleId;
+    final saved =
+        storeId != null &&
+        clientSaleId != null &&
+        await (db.select(db.pendingSales)
+                  ..where((row) => row.clientSaleId.equals(clientSaleId)))
+                .getSingleOrNull() !=
+            null;
+    if (!saved) {
+      _setStatus(order.ref, newStatus);
+      return RefundResult.sent;
+    }
+
+    // Checked here because the server may only see this much later.
+    if (!ref.read(hasPermissionProvider(AppPermissions.posRefund))) {
+      throw PosApiException('You do not have permission to refund sales', 403);
+    }
+
+    final actionId = const Uuid().v4();
+    final now = DateTime.now();
+    await db.into(db.pendingVoidsRefunds).insert(
+      PendingVoidsRefundsCompanion.insert(
+        clientActionId: actionId,
+        saleId: clientSaleId,
+        newStatus: orderStatusToBackend(newStatus),
+        reason: reason,
+        actorUserId: ref.read(authProvider).userId ?? '',
+        occurredAt: now,
+        createdAt: now,
+      ),
     );
-    await refresh();
+    state = AsyncData(await _loadFromCache(storeId));
+
+    try {
+      await ref.read(customerSyncServiceProvider).syncNow();
+      final sync = ref.read(syncServiceProvider);
+      // One already running may be past its refunds, so let it finish first.
+      if (sync.isSyncing) await sync.syncNow();
+      await sync.syncNow();
+    } catch (_) {
+      // Still queued; the next sync sends it.
+    }
+    state = AsyncData(await _loadFromCache(storeId));
+
+    final row = await (db.select(
+      db.pendingVoidsRefunds,
+    )..where((row) => row.clientActionId.equals(actionId))).getSingle();
+    return switch (row.syncStatus) {
+      'synced' => RefundResult.sent,
+      'failed' => throw PosApiException(row.syncError ?? 'Refund refused'),
+      _ => RefundResult.queued,
+    };
   }
 
   void markPaid(String orderId) => _setStatus(orderId, OrderStatus.paid);
@@ -297,7 +410,7 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
   void setFulfillmentStatus(String orderId, FulfillmentStatus status) {
     state = AsyncData([
       for (final order in state.valueOrNull ?? const <Order>[])
-        if (order.id == orderId)
+        if (order.isRef(orderId))
           order.copyWith(fulfillmentStatus: status)
         else
           order,
@@ -307,7 +420,7 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
   void setOrderCourier(String orderId, String courierId) {
     state = AsyncData([
       for (final order in state.valueOrNull ?? const <Order>[])
-        if (order.id == orderId)
+        if (order.isRef(orderId))
           order.copyWith(courierId: courierId)
         else
           order,
@@ -318,17 +431,10 @@ class OrdersNotifier extends AsyncNotifier<List<Order>> {
   /// button.
   Future<void> checkForNewOrders() => refresh();
 
-  Order? _byId(String id) {
-    for (final order in state.valueOrNull ?? const <Order>[]) {
-      if (order.id == id) return order;
-    }
-    return null;
-  }
-
   void _setStatus(String orderId, OrderStatus status) {
     state = AsyncData([
       for (final order in state.valueOrNull ?? const <Order>[])
-        if (order.id == orderId) order.copyWith(status: status) else order,
+        if (order.isRef(orderId)) order.copyWith(status: status) else order,
     ]);
   }
 }
@@ -343,19 +449,6 @@ final ordersProvider = AsyncNotifierProvider<OrdersNotifier, List<Order>>(
 final ordersListProvider = Provider<List<Order>>(
   (ref) => ref.watch(ordersProvider).valueOrNull ?? const [],
 );
-
-/// Continues the ORD-#### sequence from the highest existing id.
-///
-/// Top-level so the POS panel can preview the next ticket number without
-/// re-deriving the rule and risking a mismatch with the sale it creates.
-String nextOrderId(List<Order> orders) {
-  var highest = 0;
-  for (final order in orders) {
-    final n = int.tryParse(order.id.split('-').last);
-    if (n != null && n > highest) highest = n;
-  }
-  return 'ORD-${(highest + 1).toString().padLeft(AppLimits.orderNumberWidth, '0')}';
-}
 
 // ---------------------------------------------------------------------------
 // Search / sort / pagination
@@ -383,7 +476,8 @@ final salesQueryProvider = NotifierProvider<TableQueryNotifier, TableQuery>(
 @immutable
 class SalesFilters {
   const SalesFilters({
-    this.range = SalesDateRange.today,
+    // Everything, newest first: opening on "Today" hid yesterday's sales.
+    this.range = SalesDateRange.all,
     this.customRange,
     this.payments = const {},
     this.statuses = const {},
@@ -555,7 +649,11 @@ final salesSliceProvider = Provider<PageSlice<Order>>(
 );
 
 final orderByIdProvider = Provider.family<Order?, String>((ref, id) {
-  for (final order in ref.watch(ordersListProvider)) {
+  final orders = ref.watch(ordersListProvider);
+  for (final order in orders) {
+    if (order.ref == id) return order;
+  }
+  for (final order in orders) {
     if (order.id == id) return order;
   }
   return null;

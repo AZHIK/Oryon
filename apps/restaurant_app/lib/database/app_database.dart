@@ -200,7 +200,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.connection);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -335,6 +335,17 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(pendingSales, pendingSales.serverName);
         await m.addColumn(pendingSales, pendingSales.tableLabel);
         await m.addColumn(pendingSales, pendingSales.orderType);
+      }
+      if (from < 17) {
+        // v16→v17: tax rate, so sales not yet sent can be listed correctly.
+        await m.addColumn(pendingSales, pendingSales.taxRate);
+      }
+      if (from < 18) {
+        // v17→v18: order numbers shared between devices, and this device's
+        // own letter in them.
+        await m.addColumn(cachedSales, cachedSales.orderNumber);
+        await m.addColumn(deviceConfig, deviceConfig.tillId);
+        await m.addColumn(deviceConfig, deviceConfig.orderLetter);
       }
     },
     beforeOpen: (details) async {

@@ -49,8 +49,25 @@ class FinanceSyncService {
     return _inFlight!.whenComplete(() => _inFlight = null);
   }
 
+  /// Rows are marked 'syncing' while being sent. If the app closes in that
+  /// moment nothing would ever pick them up again, so the first sync of each
+  /// launch puts them back. Resending is safe: the server ignores duplicates.
+  Future<void> _recoverInterrupted() async {
+    if (_recovered) return;
+    await (_db.update(_db.expenseEntries)
+          ..where((row) => row.syncStatus.equals('syncing')))
+        .write(const ExpenseEntriesCompanion(syncStatus: Value('pending')));
+    await (_db.update(_db.otherIncomeEntries)
+          ..where((row) => row.syncStatus.equals('syncing')))
+        .write(const OtherIncomeEntriesCompanion(syncStatus: Value('pending')));
+    _recovered = true;
+  }
+
+  bool _recovered = false;
+
   Future<void> _doSync() async {
     lastSyncError = null;
+    await _recoverInterrupted();
     await _drainExpenses();
     await _drainIncomes();
     lastSyncTime = DateTime.now();

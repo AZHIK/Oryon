@@ -121,7 +121,7 @@ Future<void> chargeOpenOrder(BuildContext context, WidgetRef ref) async {
       : '';
   Toast.success(
     '${AppStrings.orderCharged(order.id, Fmt.money(order.total), order.paymentType.label, change != null && change > 0 ? AppStrings.chargeChangePart(Fmt.money(change)) : '', printPart)}$queuedPart',
-    action: ToastAction(label: AppStrings.cartView, onPressed: () => context.go(AppRoute.orderDetail(order.id))),
+    action: ToastAction(label: AppStrings.cartView, onPressed: () => context.go(AppRoute.orderDetail(order.ref))),
   );
 }
 

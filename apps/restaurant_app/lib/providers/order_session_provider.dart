@@ -4,6 +4,8 @@ import '../models/order.dart';
 import '../constants/app_strings.dart';
 import 'orders_provider.dart';
 import 'settings_provider.dart';
+import '../utils/order_number.dart';
+import 'till_provider.dart';
 
 /// Ticket-level state for the order currently being built — everything about
 /// the open order that is *not* its line items.
@@ -48,5 +50,8 @@ final tableLabelProvider = Provider<String?>((ref) {
 /// the sale exists. Derived from the sales ledger so the preview and the
 /// eventual order never disagree.
 final nextOrderIdProvider = Provider<String>(
-  (ref) => nextOrderId(ref.watch(ordersListProvider)),
+  (ref) => nextOrderId(
+    ref.watch(ordersListProvider),
+    letter: ref.watch(tillLetterProvider).valueOrNull,
+  ),
 );

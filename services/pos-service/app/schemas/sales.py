@@ -53,6 +53,7 @@ class SaleSyncInput(BaseModel):
     customer_id: UUID | None = None
     occurred_at: datetime
     device_sequence: int | None = None
+    order_number: str | None = Field(default=None, max_length=32)
     void_or_refund_reason: str | None = None
     order_type: Literal["dine_in", "takeaway", "delivery"] = "dine_in"
     courier_id: UUID | None = None
@@ -175,6 +176,7 @@ class SaleRead(BaseModel):
     occurred_at: datetime
     synced_at: datetime
     device_sequence: int | None = None
+    order_number: str | None = None
     is_time_suspect: bool = False
     voided_at: datetime | None = None
     refunded_at: datetime | None = None
@@ -205,6 +207,7 @@ class SaleListItem(BaseModel):
     occurred_at: datetime
     synced_at: datetime
     device_sequence: int | None = None
+    order_number: str | None = None
     is_time_suspect: bool = False
     voided_at: datetime | None = None
     refunded_at: datetime | None = None

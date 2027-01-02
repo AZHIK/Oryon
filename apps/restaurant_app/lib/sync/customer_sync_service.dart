@@ -46,8 +46,22 @@ class CustomerSyncService {
     return _inFlight!.whenComplete(() => _inFlight = null);
   }
 
+  /// Rows are marked 'syncing' while being sent. If the app closes in that
+  /// moment nothing would ever pick them up again, so the first sync of each
+  /// launch puts them back. Resending is safe: the server ignores duplicates.
+  Future<void> _recoverInterrupted() async {
+    if (_recovered) return;
+    await (_db.update(_db.customerEntries)
+          ..where((row) => row.syncStatus.equals('syncing')))
+        .write(const CustomerEntriesCompanion(syncStatus: Value('pending')));
+    _recovered = true;
+  }
+
+  bool _recovered = false;
+
   Future<void> _doSync() async {
     lastSyncError = null;
+    await _recoverInterrupted();
 
     while (true) {
       final claimed = await _claimBatch();
